@@ -55,6 +55,35 @@ export type AdditionalPicture = {
     order: number;
 };
 
+/**
+ * An account as anyone may see it: the public profile that public api responses
+ * embed (event owner, cohosts, speakers and attendee previews, event lists, a
+ * calendar's owner, collectors, a place's role holders). Mirrors the api's
+ * `shared.PublicAccount`, an allowlist: no email, admin/blacklist flags or level.
+ * `lud06`/`lud16` are only present where the api loads the full account
+ * (calendar owner, collectors, place role holders).
+ */
+export type PublicAccount = {
+    id: number;
+    about: string;
+    displayName: string;
+    banner: string;
+    followersCount: number | null;
+    followingCount: number | null;
+    isBusiness: boolean;
+    name: string;
+    nip05: string;
+    npub: string;
+    picture: string;
+    additionalPictures?: unknown;
+    pubKey: string;
+    username: string;
+    website: string;
+    socialLinks?: unknown;
+    lud06?: string;
+    lud16?: string;
+};
+
 // https://github.com/satlantis-dev/models/blob/main/account.go#L92
 export type AccountDTO = {
     id: number;

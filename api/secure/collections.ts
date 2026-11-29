@@ -1,7 +1,7 @@
 import type { func_GetJwt } from "../../sdk.ts";
 import { safeFetch } from "../../helpers/safe-fetch.ts";
 import type { Collection } from "../../models/collection.ts";
-import type { Account, AccountDTO } from "../../models/account.ts";
+import type { Account, AccountDTO, PublicAccount } from "../../models/account.ts";
 import { createPublicUrl, createSecureUrl, handleResponse } from "../../helpers/util.ts";
 
 /**
@@ -428,7 +428,7 @@ export function getCollectors(urlArg: URL) {
         });
 
         if (response instanceof Error) return response;
-        return handleResponse<(Collection & { account: Account })[]>(response);
+        return handleResponse<(Collection & { account: PublicAccount })[]>(response);
     };
 }
 
