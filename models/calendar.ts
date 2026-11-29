@@ -1,5 +1,5 @@
 import type { Interest, Location, Note, Place } from "../sdk.ts";
-import type { AccountDTO, AccountMiniDTO } from "./account.ts";
+import type { AccountDTO, AccountMiniDTO, PublicAccount } from "./account.ts";
 import type { Community } from "./community.ts";
 import type { CalendarEventTag } from "./event.ts";
 import type { EventRegistrationAnswer } from "../api/secure/calendar.ts";
@@ -34,7 +34,8 @@ export interface CalendarEventAnnouncement {
     toEmail: boolean;
     toNotification: boolean;
     emailSubject?: string;
-    emailRecipientIds: number[];
+    // Who the announcement was emailed to: only sent to event admins, null for everyone else.
+    emailRecipientIds: number[] | null;
 }
 
 export interface CalendarEventNote {
@@ -64,6 +65,10 @@ export type Cohost = {
     type?: CalendarEventCohostRole;
     updatedAt: string;
 };
+// A cohost as the public event (GET /events/{id}) shows it: the account is the public profile.
+// The secure cohosts endpoint returns `Cohost`, with the full account.
+export type PublicCohost = Omit<Cohost, "account"> & { account: PublicAccount };
+
 export type CalendarEventSpeaker = {
     id: number;
     accountId: number;
@@ -79,6 +84,10 @@ export type CalendarEventSpeaker = {
     updatedAt: string;
 };
 
+// A speaker as the public event (GET /events/{id}) shows it: the account is the public profile.
+// The secure speakers endpoint returns `CalendarEventSpeaker`, with the full account.
+export type PublicCalendarEventSpeaker = Omit<CalendarEventSpeaker, "account"> & { account: PublicAccount };
+
 // Whom a guest follows when they register: nobody, the owner, or the owner plus admin cohosts and speakers.
 export type CalendarEventAutoFollow = "none" | "owner" | "owner_cohosts_speakers";
 
@@ -93,7 +102,7 @@ export type CalendarEvent = {
     };
     interests: Interest[];
     accountId: number;
-    account: AccountDTO;
+    account: PublicAccount;
     cohosts: Cohost[];
     isHidingAttendees?: boolean;
     announcements: CalendarEventAnnouncement[];
@@ -107,8 +116,8 @@ export type CalendarEvent = {
     geohash?: string;
     image: string;
     kind: number;
-    knownAttendees?: AccountDTO[];
-    sampleAttendees?: AccountDTO[];
+    knownAttendees?: PublicAccount[];
+    sampleAttendees?: PublicAccount[];
     attendeeCount?: number;
     location?: string;
     /** Name of the venue (Google location, `googleId`) in event lists; absent when unknown or hidden. */
@@ -169,7 +178,7 @@ export type Calendar = {
     slug: string;
     banner: string;
     account_id: number;
-    account?: AccountDTO;
+    account?: PublicAccount;
     eventTags: CalendarEventTag[];
     events: CalendarEvent[] | null;
     eventCount: number;

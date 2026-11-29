@@ -3,15 +3,15 @@ import type { func_GetJwt, func_GetNostrSigner } from "@satlantis/api-client";
 import { OrderCurrency } from "../models/ticketing.ts";
 import { copyURL, generateUUID, handleResponse } from "../helpers/_helper.ts";
 import { safeFetch } from "../helpers/safe-fetch.ts";
-import type { AccountDTO, SearchAccountDTO } from "../models/account.ts";
+import type { AccountDTO, PublicAccount, SearchAccountDTO } from "../models/account.ts";
 import type {
     Calendar,
     CalendarEventAnnouncement,
     CalendarEventNote,
     CalendarEventRSVP,
-    CalendarEventSpeaker,
     CalendarEventType,
-    Cohost,
+    PublicCalendarEventSpeaker,
+    PublicCohost,
 } from "../models/calendar.ts";
 import type { AccountEventTicket, CalendarEventTag, EventUserTimeline } from "../models/event.ts";
 import type { LocationDTO } from "../models/location.ts";
@@ -63,7 +63,7 @@ export interface EventRsvpConfirmationMessage {
 export interface EventDetails {
     id: number;
     accountId: number;
-    account: AccountDTO;
+    account: PublicAccount;
     announcements: CalendarEventAnnouncement[];
     atag: string;
     createdAt: string;
@@ -80,13 +80,13 @@ export interface EventDetails {
     location?: string;
     locationClarification?: string | null;
     kind: number;
-    knownAttendees?: AccountDTO[];
-    sampleAttendees?: AccountDTO[];
+    knownAttendees?: PublicAccount[];
+    sampleAttendees?: PublicAccount[];
     attendeeCount?: number;
     // Externally managed events only: people with an RSVP that isn't invited, declined or rejected.
     interestedCount?: number;
     // Up to 6 of them, most followed first; absent when attendees are hidden.
-    sampleInterested?: AccountDTO[];
+    sampleInterested?: PublicAccount[];
     nostrId: string;
     notes: CalendarEventNote[];
     officialCalendar?: Calendar;
@@ -113,8 +113,8 @@ export interface EventDetails {
     rsvpAcceptedCount: number;
     rsvpGatedEnabledAt: string | null;
     featured: boolean;
-    cohosts: Cohost[];
-    speakers?: CalendarEventSpeaker[] | null;
+    cohosts: PublicCohost[];
+    speakers?: PublicCalendarEventSpeaker[] | null;
     ownershipChangedAt: string | null;
     rsvpLimit: number | null;
     place: EventDetailsPLace;

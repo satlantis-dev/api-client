@@ -1,5 +1,5 @@
 import type { BusinessStatus, Note, NoteType, OpeningHours, Place, PriceLevel } from "../sdk.ts";
-import type { AccountDTO } from "./account.ts";
+import type { AccountDTO, PublicAccount } from "./account.ts";
 
 // https://github.com/satlantis-dev/models/blob/main/account_location_role.go#L11
 export enum AccountLocationRoleType {
@@ -89,7 +89,8 @@ export type Location = {
 // https://github.com/satlantis-dev/models/blob/main/account_location_role.go#L20
 export interface AccountLocationRole {
     accountId: number;
-    account: AccountDTO;
+    // Public profile only (GET /place/{id}/accounts is public).
+    account: PublicAccount;
     locationId: number;
     location?: Location;
     type: AccountLocationRoleType;
