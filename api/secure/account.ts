@@ -16,6 +16,7 @@ import type {
     BlacklistedAccount,
 } from "../../models/account.ts";
 import type { Activity } from "../../models/activity.ts";
+import type { UserTodos } from "../../models/todo.ts";
 import type { GoogleWalletData } from "../../models/event.ts";
 import type {
     Account,
@@ -726,6 +727,25 @@ export const getUserActivities =
         }
         return handleResponse<Activity[]>(response);
     };
+
+/** Returns the current user's pending actions (review queues and unanswered invitations), grouped per target. */
+export const getUserTodos = (urlArg: URL, getJwt: func_GetJwt) => async () => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/user/todos`;
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+
+    const response = await safeFetch(url, { headers });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<UserTodos>(response);
+};
 
 export type AdditionalPicturePayload = {
     url: string;
