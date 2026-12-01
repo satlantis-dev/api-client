@@ -103,6 +103,7 @@ import {
     getUserAccount,
     getUserActivities,
     getUserFollowers,
+    getUserTodos,
     muteAccount,
     removeAccountRole,
     reportContent,
@@ -791,6 +792,7 @@ export class Client {
     getUserFollowers: ReturnType<typeof getUserFollowers>;
     getAccountActivities: ReturnType<typeof getAccountActivities>;
     getUserActivities: ReturnType<typeof getUserActivities>;
+    getUserTodos: ReturnType<typeof getUserTodos>;
     updateAdditionalPictures: ReturnType<typeof updateAdditionalPictures>;
     getCommunityBanners: ReturnType<typeof getCommunityBanners>;
     getSystemBanners: ReturnType<typeof getSystemBanners>;
@@ -1602,6 +1604,7 @@ export class Client {
         this.getIpInfo = getIpInfo(rest_api_url);
         this.getAccountActivities = getAccountActivities(rest_api_url);
         this.getUserActivities = getUserActivities(rest_api_url, getJwt);
+        this.getUserTodos = getUserTodos(rest_api_url, getJwt);
         this.updateAdditionalPictures = updateAdditionalPictures(
             rest_api_url,
             getJwt,
@@ -4270,6 +4273,7 @@ export * from "./models/interest.ts";
 export * from "./models/reaction.ts";
 export * from "./models/collection.ts";
 export * from "./models/activity.ts";
+export * from "./models/todo.ts";
 export * from "./models/system.ts";
 export * from "./models/ticketing.ts";
 export type { Theme } from "./models/community.ts";
