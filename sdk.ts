@@ -1759,7 +1759,7 @@ export class Client {
             this.getJwt,
             this.getNostrSigner,
         );
-        this.presign = presign(rest_api_url, getJwt, getNostrSigner);
+        this.presign = presign(rest_api_url, getJwt);
         this.postReaction = postReaction(rest_api_url, this.getJwt);
         this.recordNotesAsSeen = recordNotesAsSeen(rest_api_url, this.getJwt);
         this._postNote = postNote(rest_api_url, this.getJwt);
