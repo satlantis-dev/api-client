@@ -161,6 +161,16 @@ async (
 };
 
 /**
+ * The add-on lines the caller bought for an event (paid or since refunded), newest first, with
+ * units handed over and refunded: what they have to collect at the event.
+ */
+export const getMyEventAddons = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+): Promise<EventAddonSale[] | Error> =>
+    request<EventAddonSale[]>(urlArg, getJwt, "GET", `/secure/events/${eventId}/my-addons`);
+
+/**
  * Set how many units of an add-on line were handed over (event staff). At most the units not
  * refunded; a lower count undoes a hand-over.
  */
