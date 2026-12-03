@@ -3,8 +3,16 @@ import type { OrderStatus, PaymentMethod, PaymentStatus, RefundStatus } from "./
 
 export type EventOrderItemHistory = {
     id: number;
+    /** 0 on an add-on line */
     ticketTypeId: number;
-    ticketType: EventTicketType & { calendarEventId: number };
+    /** Absent on an add-on line */
+    ticketType?: EventTicketType & { calendarEventId: number };
+    /** Set on an add-on line */
+    productId?: number;
+    calendarEventAddonId?: number;
+    productName?: string;
+    /** Add-on units handed over (absent when none) */
+    fulfilledQuantity?: number;
     quantity: number;
     priceEach: number;
     payWhatYouWantAmount?: number | null;
@@ -89,6 +97,9 @@ export type EventRefundHistory = {
     processedAt?: string;
     failedAt?: string;
     failureReason?: string;
+    /** Set, with `quantity`, on a refund of add-on units */
+    orderItemId?: number;
+    quantity?: number;
 };
 
 export type EventOrderPaymentHistory = {

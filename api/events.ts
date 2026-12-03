@@ -2125,6 +2125,35 @@ export interface EventFinancialsSummaryResponse {
     totalEarnings: number; // Total from all paid orders
     availableBalance: number; // Available to withdraw
     currency: Currency;
+    // Add-on sales already counted in the earnings above, per product and payment
+    // currency, largest revenue first. Absent on older deploys.
+    addonSales?: AddonSalesSummary[];
+    // Taken offline at the door (cash and the like), per currency. In
+    // `overallEarningsFiat` but not in the `btc` or `fiat` balances, since it never
+    // reached the event wallet or Stripe. Absent on older deploys.
+    offlineSales?: OfflineSalesSummary[];
+}
+
+/** What an event sold of one product in one payment currency. */
+export interface AddonSalesSummary {
+    productId: number;
+    productName: string;
+    currency: string;
+    unitsSold: number;
+    unitsHandedOver: number;
+    /** Units in refunds that haven't failed */
+    unitsRefunded: number;
+    /** Gross: units sold × price each, in sats or fiat minor units */
+    revenue: number;
+    /** Completed refunds of these lines, same unit as `revenue` */
+    refundedAmount: number;
+}
+
+/** What an event took offline in one currency, in sats or fiat minor units. */
+export interface OfflineSalesSummary {
+    currency: string;
+    amount: number;
+    orders: number;
 }
 
 export const getEventFinancialsSummary = (urlArg: URL, getJwt: func_GetJwt) =>
