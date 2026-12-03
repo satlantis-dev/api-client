@@ -93,10 +93,16 @@ export interface FeeEstimateResponse {
  */
 export type TransactionSource = "wallet" | "ticket" | "membership" | "withdrawal" | "refund";
 
-/** One ticket-type line within a ticket purchase. */
+/** One ticket-type or add-on line within a ticket purchase. */
 export interface TicketPurchaseItem {
+    /** 0 on an add-on line */
     ticketTypeId: number;
+    /** Empty on an add-on line */
     ticketTypeName: string;
+    /** Set on an add-on line */
+    productId?: number;
+    calendarEventAddonId?: number;
+    productName?: string;
     quantity: number;
     priceEach: number; // SATS
 }
@@ -110,6 +116,7 @@ export interface TicketPurchaseItem {
 export interface TicketPurchaseSummary {
     orderId: number;
     orderCode: string;
+    /** Tickets only, not add-on units */
     totalQuantity: number;
     items: TicketPurchaseItem[];
 }
