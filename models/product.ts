@@ -54,18 +54,17 @@ export interface CalendarEventAddon {
     calendarEventId: number;
     productId: number;
     product?: Product;
-    /** BTC or the event's fiat currency */
+    /**
+     * BTC or the event's fiat currency. The add-on is paid like the ticket it's bought with, in
+     * that ticket's currencies, converted at the spot rate when needed.
+     */
     priceCurrency: `${OrderCurrency}`;
     /** Sats for BTC, minor units (cents) for fiat */
     priceAmount: number;
-    /** Currencies guests can pay in: BTC and/or the event's fiat currency */
-    sellCurrencies: `${OrderCurrency}`[] | null;
     /** Units available at this event; null = unlimited */
     stock: number | null;
-    /** null = no per-order limit */
-    maxPerOrder: number | null;
-    sellStartDate: string | null;
-    sellEndDate: string | null;
+    /** Units per ticket the buyer has for the event, earlier orders included; null = no limit */
+    maxPerTicket: number | null;
     isHidden: boolean;
     rank: number;
     /** Ticket types the add-on is offered with; empty or missing = any ticket */
@@ -85,7 +84,7 @@ export interface CalendarEventAddonResponse extends CalendarEventAddon {
     isSoldOut: boolean;
     /** For a fiat price sold in BTC: the price in sats at the spot rate */
     priceSats: number | null;
-    /** For a BTC price sold in fiat: the price in fiatCurrency minor units at the spot rate */
+    /** For a BTC price, when the event's tickets sell in fiat: the price in fiatCurrency minor units at the spot rate */
     priceFiat: number | null;
     fiatCurrency: `${OrderCurrency}` | null;
 }
@@ -97,7 +96,10 @@ export interface CalendarEventAddonResponse extends CalendarEventAddon {
 export interface AddonOrder {
     calendarEventAddonId: number;
     quantity: number;
-    /** Defaults to the order's payment currency; all lines of an order must use the same one */
+    /**
+     * Defaults to the order's payment currency; all lines of an order must use the same one, and
+     * it must be one the buyer's ticket is sold in
+     */
     paymentCurrency?: `${OrderCurrency}`;
 }
 
@@ -106,11 +108,9 @@ export interface CreateEventAddonPayload {
     productId: number;
     priceCurrency: `${OrderCurrency}`;
     priceAmount: number;
-    sellCurrencies: `${OrderCurrency}`[];
     stock?: number | null;
-    maxPerOrder?: number | null;
-    sellStartDate?: string | null;
-    sellEndDate?: string | null;
+    /** Units per ticket the buyer has for the event, earlier orders included */
+    maxPerTicket?: number | null;
     isHidden?: boolean;
     /**
      * Mark the buyer's units handed over when their ticket is checked in (a welcome drink, a
@@ -123,8 +123,8 @@ export interface CreateEventAddonPayload {
 }
 
 /**
- * PUT /secure/events/{id}/addons/{addonId}: replaces the add-on. Omitted stock, maxPerOrder,
- * sale dates and ticketTypeIds are cleared; omitted isHidden and rank are kept. Stock can't go
+ * PUT /secure/events/{id}/addons/{addonId}: replaces the add-on. Omitted stock, maxPerTicket
+ * and ticketTypeIds are cleared; omitted isHidden and rank are kept. Stock can't go
  * below the units already sold. The product can't be changed.
  */
 export type UpdateEventAddonPayload = Omit<CreateEventAddonPayload, "productId">;
