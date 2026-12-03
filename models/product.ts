@@ -1,4 +1,4 @@
-import type { OrderStatus } from "./order.ts";
+import type { OfflinePaymentMethod, OrderStatus } from "./order.ts";
 import type { OrderCurrency } from "./ticketing.ts";
 
 /** Who owns a product: an account, a calendar or a community. */
@@ -161,4 +161,21 @@ export interface RefundEventAddonSalePayload {
     reason?: string;
     /** Pay the refund to this address instead of the buyer's Satlantis wallet */
     lightningAddress?: string;
+}
+
+/**
+ * POST /secure/events/{id}/door/addon-orders (event staff): an add-on sale at the door, made for
+ * the holder of the scanned ticket. Hidden add-ons can be sold.
+ */
+export interface DoorAddonOrderPayload {
+    /** Code of the scanned ticket */
+    ticketCode: string;
+    addonOrders: AddonOrder[];
+    /**
+     * "offline": recorded paid at once (no platform fee). Otherwise paid like a checkout on the
+     * staff device: "lightning" (default) or "onchain" for BTC, card for fiat.
+     */
+    paymentMethod?: "lightning" | "onchain" | "offline";
+    /** How an offline sale was paid; defaults to cash */
+    offlinePaymentMethod?: `${OfflinePaymentMethod}`;
 }

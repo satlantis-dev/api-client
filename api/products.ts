@@ -1,11 +1,13 @@
 import type { func_GetJwt } from "../sdk.ts";
 import { copyURL, handleResponse } from "../helpers/_helper.ts";
 import { safeFetch } from "../helpers/safe-fetch.ts";
+import type { EventTicketPurchaseResponse } from "./events.ts";
 import type { RefundOrderResponse } from "../models/order.ts";
 import type {
     CalendarEventAddonResponse,
     CreateEventAddonPayload,
     CreateProductPayload,
+    DoorAddonOrderPayload,
     EventAddonSale,
     Product,
     RefundEventAddonSalePayload,
@@ -191,5 +193,24 @@ async (
         getJwt,
         "POST",
         `/secure/events/${eventId}/addon-sales/${orderItemId}/refund`,
+        payload,
+    );
+
+/**
+ * Sell add-ons at the door to the holder of a scanned ticket (event staff). An offline sale is
+ * returned paid, with its add-ons handed over; otherwise the response carries the Lightning
+ * invoice or Stripe details to pay on the staff device, and the add-ons are handed over once the
+ * order is paid (poll its status with `paymentId`).
+ */
+export const createDoorAddonOrder = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    payload: DoorAddonOrderPayload,
+): Promise<EventTicketPurchaseResponse | Error> =>
+    request<EventTicketPurchaseResponse>(
+        urlArg,
+        getJwt,
+        "POST",
+        `/secure/events/${eventId}/door/addon-orders`,
         payload,
     );
