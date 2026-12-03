@@ -323,6 +323,7 @@ import {
     getEventAddons,
     getEventAddonSales,
     getEventProducts,
+    getMyEventAddons,
     getProduct,
     getProducts,
     refundEventAddonSale,
@@ -700,6 +701,7 @@ export class Client {
     getEventProducts: ReturnType<typeof getEventProducts>;
     getEventAddons: ReturnType<typeof getEventAddons>;
     getEventAddonSales: ReturnType<typeof getEventAddonSales>;
+    getMyEventAddons: ReturnType<typeof getMyEventAddons>;
     setEventAddonSaleFulfilled: ReturnType<typeof setEventAddonSaleFulfilled>;
     refundEventAddonSale: ReturnType<typeof refundEventAddonSale>;
     createDoorAddonOrder: ReturnType<typeof createDoorAddonOrder>;
@@ -1484,6 +1486,7 @@ export class Client {
         this.getEventProducts = getEventProducts(rest_api_url, getJwt);
         this.getEventAddons = getEventAddons(rest_api_url, getJwt);
         this.getEventAddonSales = getEventAddonSales(rest_api_url, getJwt);
+        this.getMyEventAddons = getMyEventAddons(rest_api_url, getJwt);
         this.setEventAddonSaleFulfilled = setEventAddonSaleFulfilled(rest_api_url, getJwt);
         this.refundEventAddonSale = refundEventAddonSale(rest_api_url, getJwt);
         this.createDoorAddonOrder = createDoorAddonOrder(rest_api_url, getJwt);
