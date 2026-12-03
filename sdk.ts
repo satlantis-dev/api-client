@@ -320,9 +320,12 @@ import {
     deleteEventAddon,
     deleteProduct,
     getEventAddons,
+    getEventAddonSales,
     getEventProducts,
     getProduct,
     getProducts,
+    refundEventAddonSale,
+    setEventAddonSaleFulfilled,
     updateEventAddon,
     updateProduct,
 } from "./api/products.ts";
@@ -695,6 +698,9 @@ export class Client {
     deleteProduct: ReturnType<typeof deleteProduct>;
     getEventProducts: ReturnType<typeof getEventProducts>;
     getEventAddons: ReturnType<typeof getEventAddons>;
+    getEventAddonSales: ReturnType<typeof getEventAddonSales>;
+    setEventAddonSaleFulfilled: ReturnType<typeof setEventAddonSaleFulfilled>;
+    refundEventAddonSale: ReturnType<typeof refundEventAddonSale>;
     createEventAddon: ReturnType<typeof createEventAddon>;
     updateEventAddon: ReturnType<typeof updateEventAddon>;
     deleteEventAddon: ReturnType<typeof deleteEventAddon>;
@@ -1475,6 +1481,9 @@ export class Client {
         this.deleteProduct = deleteProduct(rest_api_url, getJwt);
         this.getEventProducts = getEventProducts(rest_api_url, getJwt);
         this.getEventAddons = getEventAddons(rest_api_url, getJwt);
+        this.getEventAddonSales = getEventAddonSales(rest_api_url, getJwt);
+        this.setEventAddonSaleFulfilled = setEventAddonSaleFulfilled(rest_api_url, getJwt);
+        this.refundEventAddonSale = refundEventAddonSale(rest_api_url, getJwt);
         this.createEventAddon = createEventAddon(rest_api_url, getJwt);
         this.updateEventAddon = updateEventAddon(rest_api_url, getJwt);
         this.deleteEventAddon = deleteEventAddon(rest_api_url, getJwt);

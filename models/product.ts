@@ -1,3 +1,4 @@
+import type { OrderStatus } from "./order.ts";
 import type { OrderCurrency } from "./ticketing.ts";
 
 /** Who owns a product: an account, a calendar or a community. */
@@ -69,6 +70,8 @@ export interface CalendarEventAddon {
     rank: number;
     /** Ticket types the add-on is offered with; empty or missing = any ticket */
     ticketTypeIds?: number[] | null;
+    /** Handed over automatically when the buyer's ticket is checked in */
+    handOverAtCheckIn: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -109,6 +112,11 @@ export interface CreateEventAddonPayload {
     sellStartDate?: string | null;
     sellEndDate?: string | null;
     isHidden?: boolean;
+    /**
+     * Mark the buyer's units handed over when their ticket is checked in (a welcome drink, a
+     * wristband). Defaults to false; omitted on update keeps the current value.
+     */
+    handOverAtCheckIn?: boolean;
     /** 0-based position among the event's add-ons; defaults to last */
     rank?: number;
     ticketTypeIds?: number[] | null;
@@ -120,3 +128,37 @@ export interface CreateEventAddonPayload {
  * below the units already sold. The product can't be changed.
  */
 export type UpdateEventAddonPayload = Omit<CreateEventAddonPayload, "productId">;
+
+/** An add-on line of an event's paid (or since refunded) order, with units handed over and refunded. */
+export interface EventAddonSale {
+    orderItemId: number;
+    orderId: number;
+    orderCode: string;
+    orderStatus: `${OrderStatus}`;
+    accountId: number;
+    accountName: string;
+    accountDisplayName: string;
+    calendarEventAddonId: number;
+    productId: number;
+    productName: string;
+    quantity: number;
+    fulfilledQuantity: number;
+    /** Units in refunds that haven't failed */
+    refundedQuantity: number;
+    /** Sats for BTC, minor units for fiat */
+    priceEach: number;
+    currency: `${OrderCurrency}`;
+    fulfilledAt?: string;
+    orderedAt: string;
+}
+
+/** POST /secure/events/{id}/addon-sales/{orderItemId}/refund (Lightning-paid orders only) */
+export interface RefundEventAddonSalePayload {
+    /** Units to refund: at most those neither refunded nor handed over */
+    quantity: number;
+    /** Sats; defaults to quantity × the line's priceEach */
+    amount?: number;
+    reason?: string;
+    /** Pay the refund to this address instead of the buyer's Satlantis wallet */
+    lightningAddress?: string;
+}
