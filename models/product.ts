@@ -1,8 +1,11 @@
 import type { OfflinePaymentMethod, OrderStatus } from "./order.ts";
 import type { OrderCurrency } from "./ticketing.ts";
 
-/** Who owns a product: an account, a calendar or a community. */
-export type ProductScope = "account" | "calendar" | "community";
+/**
+ * Who owns a product: an account, a calendar, a community or one event. An event's products are
+ * managed by its admins and sold only at that event.
+ */
+export type ProductScope = "account" | "calendar" | "community" | "event";
 
 /**
  * Something sold alongside tickets (merchandise, raffle tickets, experiences...), created once
@@ -14,6 +17,7 @@ export interface Product {
     accountId?: number;
     calendarId?: number;
     communityId?: number;
+    calendarEventId?: number;
     name: string;
     description?: string;
     image?: string;
@@ -28,6 +32,8 @@ export interface CreateProductPayload {
     calendarId?: number;
     /** Required for scope "community"; the caller must be a community admin. */
     communityId?: number;
+    /** Required for scope "event"; the caller must be an event admin. */
+    calendarEventId?: number;
     name: string;
     description?: string | null;
     /** Image URL */
@@ -36,8 +42,9 @@ export interface CreateProductPayload {
 
 /**
  * PUT /secure/products/{productId}: replaces name, description and image (omitted ones are
- * cleared). `scope` optionally widens the owner (account → calendar → community), with its
- * calendarId or communityId; the caller must manage both the current and the new owner.
+ * cleared). `scope` optionally widens the owner (event → account → calendar → community), with its
+ * calendarId or communityId; the caller must manage both the current and the new owner. An event
+ * product widened to "account" becomes the caller's own.
  */
 export interface UpdateProductPayload {
     scope?: ProductScope;
