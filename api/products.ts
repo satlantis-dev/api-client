@@ -1,0 +1,138 @@
+import type { func_GetJwt } from "@satlantis/api-client";
+import { copyURL, handleResponse } from "../helpers/_helper.ts";
+import { safeFetch } from "../helpers/safe-fetch.ts";
+import type {
+    CalendarEventAddonResponse,
+    CreateEventAddonPayload,
+    CreateProductPayload,
+    Product,
+    UpdateEventAddonPayload,
+    UpdateProductPayload,
+} from "../models/product.ts";
+
+const request = async <T extends {}>(
+    urlArg: URL,
+    getJwt: func_GetJwt | undefined,
+    method: string,
+    path: string,
+    body?: unknown,
+): Promise<T | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = path;
+    const headers = new Headers();
+    if (body !== undefined) {
+        headers.set("Content-Type", "application/json");
+    }
+    const jwtToken = getJwt?.();
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+    const response = await safeFetch(url, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<T>(response);
+};
+
+///////////////////////////////// PRODUCTS /////////////////////////////////
+
+/** Create a product owned by the caller, a calendar they edit or a community they administer. */
+export const createProduct = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    payload: CreateProductPayload,
+): Promise<Product | Error> => request<Product>(urlArg, getJwt, "POST", `/secure/products`, payload);
+
+/**
+ * List one owner's products, newest first: a calendar's (calendarId, calendar editors), a
+ * community's (communityId, community admins) or by default the caller's own.
+ */
+export const getProducts = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    owner: { calendarId?: number; communityId?: number } = {},
+): Promise<Product[] | Error> => {
+    const url = copyURL(urlArg);
+    if (owner.calendarId !== undefined) {
+        url.searchParams.set("calendarId", String(owner.calendarId));
+    }
+    if (owner.communityId !== undefined) {
+        url.searchParams.set("communityId", String(owner.communityId));
+    }
+    return request<Product[]>(url, getJwt, "GET", `/secure/products`);
+};
+
+/** Get a product the caller manages. */
+export const getProduct = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    productId: number,
+): Promise<Product | Error> => request<Product>(urlArg, getJwt, "GET", `/secure/products/${productId}`);
+
+/** Replace a product's name, description and image, optionally widening its owner. */
+export const updateProduct = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    productId: number,
+    payload: UpdateProductPayload,
+): Promise<Product | Error> =>
+    request<Product>(urlArg, getJwt, "PUT", `/secure/products/${productId}`, payload);
+
+/** Delete a product. Refused while an event that hasn't ended still sells it. */
+export const deleteProduct = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    productId: number,
+): Promise<{} | Error> => request<{}>(urlArg, getJwt, "DELETE", `/secure/products/${productId}`);
+
+/////////////////////////////// EVENT ADD-ONS ///////////////////////////////
+
+/**
+ * The products an event admin can add to the event: their own, the event's official calendar's
+ * and that calendar's community's.
+ */
+export const getEventProducts = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+): Promise<Product[] | Error> =>
+    request<Product[]>(urlArg, getJwt, "GET", `/secure/events/${eventId}/products`);
+
+/**
+ * An event's add-ons by rank, with their products and sales counts. Hidden add-ons are only
+ * returned to event staff and admins, so the JWT is sent when there is one.
+ */
+export const getEventAddons = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+): Promise<CalendarEventAddonResponse[] | Error> =>
+    request<CalendarEventAddonResponse[]>(urlArg, getJwt, "GET", `/events/${eventId}/addons`);
+
+/** Sell a product at an event (event admins). */
+export const createEventAddon = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    payload: CreateEventAddonPayload,
+): Promise<CalendarEventAddonResponse | Error> =>
+    request<CalendarEventAddonResponse>(urlArg, getJwt, "POST", `/secure/events/${eventId}/addons`, payload);
+
+/** Replace an add-on's price, stock and sale rules (event admins). */
+export const updateEventAddon = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    addonId: number,
+    payload: UpdateEventAddonPayload,
+): Promise<CalendarEventAddonResponse | Error> =>
+    request<CalendarEventAddonResponse>(
+        urlArg,
+        getJwt,
+        "PUT",
+        `/secure/events/${eventId}/addons/${addonId}`,
+        payload,
+    );
+
+/** Stop selling a product at an event (event admins). Orders that include it keep it. */
+export const deleteEventAddon = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    addonId: number,
+): Promise<{} | Error> =>
+    request<{}>(urlArg, getJwt, "DELETE", `/secure/events/${eventId}/addons/${addonId}`);

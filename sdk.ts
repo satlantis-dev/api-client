@@ -314,6 +314,18 @@ import {
     updateLocationCollections,
 } from "./api/secure/collections.ts";
 import { mapUserToDestination } from "./api/location.ts";
+import {
+    createEventAddon,
+    createProduct,
+    deleteEventAddon,
+    deleteProduct,
+    getEventAddons,
+    getEventProducts,
+    getProduct,
+    getProducts,
+    updateEventAddon,
+    updateProduct,
+} from "./api/products.ts";
 
 import {
     acceptRsvp,
@@ -676,6 +688,16 @@ export class Client {
     deleteEventTicketType: ReturnType<typeof deleteEventTicketType>;
     getEventTicketType: ReturnType<typeof getEventTicketType>;
     getEventTicketTypes: ReturnType<typeof getEventTicketTypes>;
+    createProduct: ReturnType<typeof createProduct>;
+    getProducts: ReturnType<typeof getProducts>;
+    getProduct: ReturnType<typeof getProduct>;
+    updateProduct: ReturnType<typeof updateProduct>;
+    deleteProduct: ReturnType<typeof deleteProduct>;
+    getEventProducts: ReturnType<typeof getEventProducts>;
+    getEventAddons: ReturnType<typeof getEventAddons>;
+    createEventAddon: ReturnType<typeof createEventAddon>;
+    updateEventAddon: ReturnType<typeof updateEventAddon>;
+    deleteEventAddon: ReturnType<typeof deleteEventAddon>;
     purchaseEventTicket: ReturnType<typeof purchaseEventTicket>;
     getEventTicketPaymentStatus: ReturnType<typeof getEventTicketPaymentStatus>;
     switchTicketPaymentMethod: ReturnType<typeof switchTicketPaymentMethod>;
@@ -1446,6 +1468,16 @@ export class Client {
         this.deleteEventTicketType = deleteEventTicketType(rest_api_url, getJwt);
         this.getEventTicketType = getEventTicketType(rest_api_url, getJwt);
         this.getEventTicketTypes = getEventTicketTypes(rest_api_url, getJwt);
+        this.createProduct = createProduct(rest_api_url, getJwt);
+        this.getProducts = getProducts(rest_api_url, getJwt);
+        this.getProduct = getProduct(rest_api_url, getJwt);
+        this.updateProduct = updateProduct(rest_api_url, getJwt);
+        this.deleteProduct = deleteProduct(rest_api_url, getJwt);
+        this.getEventProducts = getEventProducts(rest_api_url, getJwt);
+        this.getEventAddons = getEventAddons(rest_api_url, getJwt);
+        this.createEventAddon = createEventAddon(rest_api_url, getJwt);
+        this.updateEventAddon = updateEventAddon(rest_api_url, getJwt);
+        this.deleteEventAddon = deleteEventAddon(rest_api_url, getJwt);
         this.purchaseEventTicket = purchaseEventTicket(
             rest_api_url,
             getJwt,
@@ -4276,6 +4308,7 @@ export * from "./models/activity.ts";
 export * from "./models/todo.ts";
 export * from "./models/system.ts";
 export * from "./models/ticketing.ts";
+export * from "./models/product.ts";
 export type { Theme } from "./models/community.ts";
 export type { Timezone } from "./models/geo.ts";
 // data resolvers
