@@ -15,7 +15,7 @@ const calendarEvent = {
 };
 
 const newPayload = (): EventTicketPurchasePayload => ({
-    ticketTypeOrders: [],
+    ticketTypeOrders: [{ ticketTypeId: 3, quantity: 1 }],
     rsvpData: { status: "accepted", calendarEventId: 2, registrationAnswers: [] },
     email: "",
     name: "",
@@ -23,7 +23,7 @@ const newPayload = (): EventTicketPurchasePayload => ({
 
 // Calls purchaseEventTicket with fetch stubbed and returns the JSON body it posted (undefined when no
 // request was sent) together with the function's result.
-const purchaseWith = async (getNostrSigner: func_GetNostrSigner) => {
+const purchaseWith = async (getNostrSigner: func_GetNostrSigner, payload = newPayload()) => {
     let body: EventTicketPurchasePayload | undefined;
     const realFetch = globalThis.fetch;
     globalThis.fetch = async (_input, init) => {
@@ -36,7 +36,7 @@ const purchaseWith = async (getNostrSigner: func_GetNostrSigner) => {
     try {
         const result = await purchaseEventTicket(baseURL, () => "jwt", getNostrSigner)(
             2,
-            newPayload(),
+            payload,
             calendarEvent,
         );
         return { result, body };
@@ -76,4 +76,23 @@ Deno.test("purchaseEventTicket: orders without the RSVP event when signing fails
     assert(body, "the order was not sent");
     assertEquals(body.rsvpData.event, undefined);
     assertEquals(body.rsvpData.status, "accepted");
+});
+
+Deno.test("purchaseEventTicket: doesn't sign an RSVP event for an order of add-ons only", async () => {
+    let asked = false;
+    const payload = {
+        ...newPayload(),
+        ticketTypeOrders: [],
+        addonOrders: [{ calendarEventAddonId: 4, quantity: 2 }],
+        ticketCode: "TICKET",
+    };
+    const { result, body } = await purchaseWith(async () => {
+        asked = true;
+        return InMemoryAccountContext.Generate();
+    }, payload);
+
+    assert(!(result instanceof Error), String(result));
+    assert(!asked, "the signer was asked for an order of add-ons only");
+    assertEquals(body?.rsvpData.event, undefined);
+    assertEquals(body?.addonOrders, [{ calendarEventAddonId: 4, quantity: 2 }]);
 });
