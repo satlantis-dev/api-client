@@ -87,6 +87,17 @@ export interface CalendarEventAddonResponse extends CalendarEventAddon {
     fiatCurrency: `${OrderCurrency}` | null;
 }
 
+/**
+ * An add-on line of an event order or coupon preview. Add-ons need a ticket for the event: in the
+ * same order, one the buyer holds, or the one whose code is sent as `ticketCode`.
+ */
+export interface AddonOrder {
+    calendarEventAddonId: number;
+    quantity: number;
+    /** Defaults to the order's payment currency; all lines of an order must use the same one */
+    paymentCurrency?: `${OrderCurrency}`;
+}
+
 /** POST /secure/events/{id}/addons */
 export interface CreateEventAddonPayload {
     productId: number;

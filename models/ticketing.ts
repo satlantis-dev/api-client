@@ -1,6 +1,7 @@
 import type { CalendarEvent, CalendarEventRSVP } from "@satlantis/api-client";
 import type { EventTicketStatus, EventTicketType } from "../api/events.ts";
 import type { OrderStatus, PaymentMethod, PaymentStatus, RefundStatus } from "./order.ts";
+import type { AddonOrder } from "./product.ts";
 
 export enum OrderCurrency {
     BTC = "BTC",
@@ -190,6 +191,9 @@ export type CouponPreviewOrder = {
 export type CouponPreviewPayload = {
     couponCode: string;
     ticketTypeOrders: CouponPreviewOrder[];
+    /** Priced into the totals; coupons don't discount them */
+    addonOrders?: AddonOrder[];
+    ticketCode?: string;
     email?: string | null;
 };
 

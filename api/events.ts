@@ -1,6 +1,7 @@
 import { type NostrEvent, NostrKind, prepareNostrEvent, type Tag } from "@blowater/nostr-sdk";
 import type { func_GetJwt, func_GetNostrSigner } from "@satlantis/api-client";
 import { OrderCurrency } from "../models/ticketing.ts";
+import type { AddonOrder } from "../models/product.ts";
 import { copyURL, generateUUID, handleResponse } from "../helpers/_helper.ts";
 import { safeFetch } from "../helpers/safe-fetch.ts";
 import type { AccountDTO, PublicAccount, SearchAccountDTO } from "../models/account.ts";
@@ -1679,6 +1680,7 @@ async (
 };
 
 export interface EventTicketPurchasePayload {
+    /** May be empty when `addonOrders` has lines: an order of add-ons only creates no ticket or RSVP. */
     ticketTypeOrders: Array<{
         ticketTypeId: number;
         quantity: number;
@@ -1694,6 +1696,10 @@ export interface EventTicketPurchasePayload {
         registrationAnswers: any;
         event?: NostrEvent<NostrKind, Tag>;
     };
+    /** Add-ons bought with the tickets, or on their own by a ticket holder. Coupons don't apply to them. */
+    addonOrders?: AddonOrder[];
+    /** Code of a ticket for the event, entitling the buyer to add-ons without holding a ticket themselves */
+    ticketCode?: string;
     couponCode?: string;
     email: string;
     name: string;
@@ -1756,8 +1762,14 @@ export interface EventTicketPurchaseResponse {
      */
     onchainReceivedSats?: number;
     orderItems?: Array<{
+        /** 0 on an add-on line */
         ticketTypeId?: number;
+        /** Empty on an add-on line */
         ticketTypeName?: string;
+        /** Set on an add-on line */
+        productId?: number;
+        calendarEventAddonId?: number;
+        productName?: string;
         quantity?: number;
         priceCurrency?: string;
         priceAmount?: number;
@@ -1783,6 +1795,8 @@ export interface CouponPreviewItemDiscount {
 export interface CouponPreviewInput {
     couponCode: string;
     ticketTypeOrders: EventTicketPurchasePayload["ticketTypeOrders"];
+    addonOrders?: AddonOrder[];
+    ticketCode?: string;
     email?: string;
 }
 
@@ -1812,8 +1826,9 @@ export const purchaseEventTicket =
         // Send the order without it when there is no signer, or when signing fails —
         // e.g. a read-only session (logged in with email/Google/Apple for an account
         // whose Nostr key the api doesn't store) can't sign, but can still register.
+        // Orders of add-ons only make no RSVP, so nothing is signed for them.
         let event: NostrEvent | null = null;
-        const signer = await getNostrSigner();
+        const signer = payload.ticketTypeOrders.length > 0 ? await getNostrSigner() : new Error("no tickets");
         if (!(signer instanceof Error)) {
             const aTag = `${NostrKind.Calendar_Time}:${calendarEvent.pubkey}:${calendarEvent.dtag}`;
             const signed = await prepareNostrEvent(signer, {
