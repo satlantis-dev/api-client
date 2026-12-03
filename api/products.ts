@@ -1,11 +1,14 @@
-import type { func_GetJwt } from "@satlantis/api-client";
+import type { func_GetJwt } from "../sdk.ts";
 import { copyURL, handleResponse } from "../helpers/_helper.ts";
 import { safeFetch } from "../helpers/safe-fetch.ts";
+import type { RefundOrderResponse } from "../models/order.ts";
 import type {
     CalendarEventAddonResponse,
     CreateEventAddonPayload,
     CreateProductPayload,
+    EventAddonSale,
     Product,
+    RefundEventAddonSalePayload,
     UpdateEventAddonPayload,
     UpdateProductPayload,
 } from "../models/product.ts";
@@ -136,3 +139,57 @@ async (
     addonId: number,
 ): Promise<{} | Error> =>
     request<{}>(urlArg, getJwt, "DELETE", `/secure/events/${eventId}/addons/${addonId}`);
+
+/////////////////////////////// ADD-ON SALES ///////////////////////////////
+
+/**
+ * The add-on lines of an event's paid and refunded orders, newest first (event staff). With a
+ * ticket code, only those bought by that ticket's holder, as at the door scanner.
+ */
+export const getEventAddonSales = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    ticketCode?: string,
+): Promise<EventAddonSale[] | Error> => {
+    const url = copyURL(urlArg);
+    if (ticketCode) {
+        url.searchParams.set("ticketCode", ticketCode);
+    }
+    return request<EventAddonSale[]>(url, getJwt, "GET", `/secure/events/${eventId}/addon-sales`);
+};
+
+/**
+ * Set how many units of an add-on line were handed over (event staff). At most the units not
+ * refunded; a lower count undoes a hand-over.
+ */
+export const setEventAddonSaleFulfilled = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    orderItemId: number,
+    fulfilledQuantity: number,
+): Promise<EventAddonSale | Error> =>
+    request<EventAddonSale>(
+        urlArg,
+        getJwt,
+        "PUT",
+        `/secure/events/${eventId}/addon-sales/${orderItemId}/fulfilled`,
+        { fulfilledQuantity },
+    );
+
+/**
+ * Refund units of an add-on line by Lightning (event admins). Units handed over can't be refunded
+ * until the handed-over count is lowered; refunded units go back into stock.
+ */
+export const refundEventAddonSale = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    orderItemId: number,
+    payload: RefundEventAddonSalePayload,
+): Promise<RefundOrderResponse | Error> =>
+    request<RefundOrderResponse>(
+        urlArg,
+        getJwt,
+        "POST",
+        `/secure/events/${eventId}/addon-sales/${orderItemId}/refund`,
+        payload,
+    );
