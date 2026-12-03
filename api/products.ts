@@ -45,7 +45,7 @@ const request = async <T extends {}>(
 
 ///////////////////////////////// PRODUCTS /////////////////////////////////
 
-/** Create a product owned by the caller, a calendar they edit or a community they administer. */
+/** Create a product owned by the caller, a calendar they edit, a community they administer or an event they manage. */
 export const createProduct = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
     payload: CreateProductPayload,
@@ -92,8 +92,8 @@ async (
 /////////////////////////////// EVENT ADD-ONS ///////////////////////////////
 
 /**
- * The products an event admin can add to the event: their own, the event's official calendar's
- * and that calendar's community's.
+ * The products an event admin can add to the event: the event's own, their own, the event's
+ * official calendar's and that calendar's community's.
  */
 export const getEventProducts = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
