@@ -1,0 +1,111 @@
+import type { OrderCurrency } from "./ticketing.ts";
+
+/** Who owns a product: an account, a calendar or a community. */
+export type ProductScope = "account" | "calendar" | "community";
+
+/**
+ * Something sold alongside tickets (merchandise, raffle tickets, experiences...), created once
+ * and sold at events as add-ons. Exactly the owner id matching `scope` is set.
+ */
+export interface Product {
+    id: number;
+    scope: ProductScope;
+    accountId?: number;
+    calendarId?: number;
+    communityId?: number;
+    name: string;
+    description?: string;
+    image?: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+/** POST /secure/products */
+export interface CreateProductPayload {
+    scope: ProductScope;
+    /** Required for scope "calendar"; the caller must be able to edit the calendar. */
+    calendarId?: number;
+    /** Required for scope "community"; the caller must be a community admin. */
+    communityId?: number;
+    name: string;
+    description?: string | null;
+    /** Image URL */
+    image?: string | null;
+}
+
+/**
+ * PUT /secure/products/{productId}: replaces name, description and image (omitted ones are
+ * cleared). `scope` optionally widens the owner (account → calendar → community), with its
+ * calendarId or communityId; the caller must manage both the current and the new owner.
+ */
+export interface UpdateProductPayload {
+    scope?: ProductScope;
+    calendarId?: number;
+    communityId?: number;
+    name: string;
+    description?: string | null;
+    image?: string | null;
+}
+
+/** A product sold at one event, with this event's price, stock and sale rules. */
+export interface CalendarEventAddon {
+    id: number;
+    calendarEventId: number;
+    productId: number;
+    product?: Product;
+    /** BTC or the event's fiat currency */
+    priceCurrency: `${OrderCurrency}`;
+    /** Sats for BTC, minor units (cents) for fiat */
+    priceAmount: number;
+    /** Currencies guests can pay in: BTC and/or the event's fiat currency */
+    sellCurrencies: `${OrderCurrency}`[] | null;
+    /** Units available at this event; null = unlimited */
+    stock: number | null;
+    /** null = no per-order limit */
+    maxPerOrder: number | null;
+    sellStartDate: string | null;
+    sellEndDate: string | null;
+    isHidden: boolean;
+    rank: number;
+    /** Ticket types the add-on is offered with; empty or missing = any ticket */
+    ticketTypeIds?: number[] | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+/** An add-on as GET /events/{id}/addons and the add-on mutations return it. */
+export interface CalendarEventAddonResponse extends CalendarEventAddon {
+    /** Units in paid and pending orders */
+    soldQuantity: number;
+    /** stock minus soldQuantity (never below 0); null when stock is unlimited */
+    remainingStock: number | null;
+    isSoldOut: boolean;
+    /** For a fiat price sold in BTC: the price in sats at the spot rate */
+    priceSats: number | null;
+    /** For a BTC price sold in fiat: the price in fiatCurrency minor units at the spot rate */
+    priceFiat: number | null;
+    fiatCurrency: `${OrderCurrency}` | null;
+}
+
+/** POST /secure/events/{id}/addons */
+export interface CreateEventAddonPayload {
+    productId: number;
+    priceCurrency: `${OrderCurrency}`;
+    priceAmount: number;
+    sellCurrencies: `${OrderCurrency}`[];
+    stock?: number | null;
+    maxPerOrder?: number | null;
+    sellStartDate?: string | null;
+    sellEndDate?: string | null;
+    isHidden?: boolean;
+    /** 0-based position among the event's add-ons; defaults to last */
+    rank?: number;
+    ticketTypeIds?: number[] | null;
+}
+
+/**
+ * PUT /secure/events/{id}/addons/{addonId}: replaces the add-on. Omitted stock, maxPerOrder,
+ * sale dates and ticketTypeIds are cleared; omitted isHidden and rank are kept. Stock can't go
+ * below the units already sold. The product can't be changed.
+ */
+export type UpdateEventAddonPayload = Omit<CreateEventAddonPayload, "productId">;
