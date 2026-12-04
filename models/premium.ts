@@ -35,6 +35,11 @@ export type PlanLimits = {
     readonly checkInStaffPerEvent: number;
     readonly freeMembershipTiers: number;
     readonly paidMembershipTiers: number;
+    // Events owned that haven't ended yet.
+    readonly upcomingEvents: number;
+    // Standalone calendars owned, not counting communities' linked calendars.
+    readonly ownedCalendars: number;
+    readonly addonsPerEvent: number;
     readonly platformFeePercent: number;
     readonly ticketEmbed: boolean;
     readonly mcpAccess: boolean;
@@ -57,6 +62,7 @@ export type EventPlanUsage = {
     readonly title: string;
     readonly start: string;
     readonly checkInStaff: number;
+    readonly addons: number;
 };
 
 // Returned by `GET /secure/user/plans/usage`: the account's plan, its limits and what it uses.
@@ -67,7 +73,10 @@ export type PlanUsage = {
     readonly ownedCommunities: number;
     // Owned communities, oldest first.
     readonly communities: CommunityPlanUsage[];
-    // How many events not ended yet the account owns; no plan caps it.
+    // How many calendars the account owns, not counting communities' linked calendars
+    // (limits.ownedCalendars).
+    readonly ownedCalendars: number;
+    // How many events not ended yet the account owns (limits.upcomingEvents).
     readonly upcomingEvents: number;
     // Events not ended yet, soonest first, at most 50.
     readonly events: EventPlanUsage[];
