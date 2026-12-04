@@ -126,6 +126,7 @@ import {
     getPlanPaymentStatus,
     getPlans,
     getUserPlan,
+    getUserPlanUsage,
     modifyPlanSubscription,
     previewPlanCoupon,
     startPlanCardSetup,
@@ -834,6 +835,7 @@ export class Client {
     createPlan: ReturnType<typeof createPlan>;
     updatePlan: ReturnType<typeof updatePlan>;
     getUserPlan: ReturnType<typeof getUserPlan>;
+    getUserPlanUsage: ReturnType<typeof getUserPlanUsage>;
     previewPlanCoupon: ReturnType<typeof previewPlanCoupon>;
     subscribeToPlan: ReturnType<typeof subscribeToPlan>;
     cancelScheduledPlanChange: ReturnType<typeof cancelScheduledPlanChange>;
@@ -1665,6 +1667,7 @@ export class Client {
         this.createPlan = createPlan(rest_api_url, getJwt);
         this.updatePlan = updatePlan(rest_api_url, getJwt);
         this.getUserPlan = getUserPlan(rest_api_url, getJwt);
+        this.getUserPlanUsage = getUserPlanUsage(rest_api_url, getJwt);
         this.previewPlanCoupon = previewPlanCoupon(rest_api_url, getJwt);
         this.subscribeToPlan = subscribeToPlan(rest_api_url, getJwt);
         this.cancelScheduledPlanChange = cancelScheduledPlanChange(rest_api_url, getJwt);
