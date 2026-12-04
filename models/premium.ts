@@ -1,6 +1,9 @@
 // Premium plans (Starter / Growth / Pro) and the account's subscription to them.
 // Monetary amounts are in minor currency units (cents for USD).
 
+// The set of allowances (limits and features) a plan grants. Several plans can share a level.
+export type PlanAllowanceLevel = "starter" | "growth" | "pro";
+
 // A subscription plan returned by `GET /plans`.
 export type Plan = {
     readonly id: number;
@@ -15,6 +18,9 @@ export type Plan = {
     readonly isPaid: boolean;
     readonly isHidden: boolean;
     readonly isActive: boolean;
+    readonly allowanceLevel: PlanAllowanceLevel;
+    // Overrides the allowance level's platform fee (percent); absent = the level's fee.
+    readonly platformFeePercent?: number;
     readonly createdAt: string;
     readonly updatedAt: string;
 };
