@@ -67,6 +67,8 @@ export type PlanUsage = {
     readonly ownedCommunities: number;
     // Owned communities, oldest first.
     readonly communities: CommunityPlanUsage[];
+    // How many events not ended yet the account owns; no plan caps it.
+    readonly upcomingEvents: number;
     // Events not ended yet, soonest first, at most 50.
     readonly events: EventPlanUsage[];
 };
