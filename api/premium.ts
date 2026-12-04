@@ -3,6 +3,7 @@ import { copyURL, handleResponse } from "../helpers/_helper.ts";
 import { safeFetch } from "../helpers/safe-fetch.ts";
 import type {
     Plan,
+    PlanAllowanceLevel,
     PlanCardSetup,
     PlanCardSetupConfirmation,
     PlanCouponPreview,
@@ -221,8 +222,7 @@ export const getPlanPaymentStatus =
             `/secure/plans/subscriptions/${args.subscriptionId}/payment`,
         );
 
-// The plan fields platform admins can set. The name, the rank and the plan allowances (limits)
-// are not editable.
+// The plan fields platform admins can set. The name and the rank are not editable.
 export type PlanFieldsArgs = {
     description?: string | null;
     currency: string;
@@ -235,6 +235,10 @@ export type PlanFieldsArgs = {
     isHidden: boolean;
     isActive: boolean;
     trialDays: number;
+    // The set of limits the plan grants. Required.
+    allowanceLevel: PlanAllowanceLevel;
+    // Overrides the level's platform fee, 0-100; null = the level's fee.
+    platformFeePercent?: number | null;
 };
 
 export type UpdatePlanArgs = PlanFieldsArgs & {
