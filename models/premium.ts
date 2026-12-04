@@ -25,6 +25,52 @@ export type Plan = {
     readonly updatedAt: string;
 };
 
+// The limits of a plan's allowance level, with the plan's fee override applied. -1 = unlimited.
+export type PlanLimits = {
+    readonly ownedCommunities: number;
+    readonly membersPerCommunity: number;
+    readonly prospectsPerCommunity: number;
+    // Admins on top of the community owner.
+    readonly communityCalendarAdmins: number;
+    readonly checkInStaffPerEvent: number;
+    readonly freeMembershipTiers: number;
+    readonly paidMembershipTiers: number;
+    readonly platformFeePercent: number;
+    readonly ticketEmbed: boolean;
+    readonly mcpAccess: boolean;
+};
+
+// How much of the per-community limits one owned community uses.
+export type CommunityPlanUsage = {
+    readonly id: number;
+    readonly name: string;
+    readonly members: number;
+    readonly prospects: number;
+    readonly admins: number;
+    readonly freeTiers: number;
+    readonly paidTiers: number;
+};
+
+// An upcoming event and its validated check-in staff.
+export type EventPlanUsage = {
+    readonly id: number;
+    readonly title: string;
+    readonly start: string;
+    readonly checkInStaff: number;
+};
+
+// Returned by `GET /secure/user/plans/usage`: the account's plan, its limits and what it uses.
+export type PlanUsage = {
+    readonly planName: string;
+    readonly allowanceLevel: PlanAllowanceLevel;
+    readonly limits: PlanLimits;
+    readonly ownedCommunities: number;
+    // Owned communities, oldest first.
+    readonly communities: CommunityPlanUsage[];
+    // Events not ended yet, soonest first, at most 50.
+    readonly events: EventPlanUsage[];
+};
+
 export type PlanPeriod = "monthly" | "annual";
 export type PlanPaymentMethod = "stripe" | "lightning" | "onchain";
 export type PlanSubscriptionStatus = "pending_payment" | "active" | "past_due" | "cancelled" | (string & {});

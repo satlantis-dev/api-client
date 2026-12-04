@@ -14,6 +14,7 @@ import type {
     PlanPaymentStatus,
     PlanPeriod,
     PlanSubscription,
+    PlanUsage,
 } from "../models/premium.ts";
 
 // Premium plans: listing, the account's current plan, subscribing (upgrade or scheduled
@@ -83,6 +84,11 @@ export const getPlans = (urlArg: URL, getJwt: func_GetJwt) => async (args?: GetP
 // GET /secure/user/plans — the signed-in account's plan with its open subscriptions.
 export const getUserPlan = (urlArg: URL, getJwt: func_GetJwt) => async () =>
     secureRequest<PlanMember>(urlArg, getJwt, "GET", "/secure/user/plans");
+
+// GET /secure/user/plans/usage — the signed-in account's plan limits and how much of each it uses
+// (owned communities, per community and per upcoming event), counted as the api's limit checks count.
+export const getUserPlanUsage = (urlArg: URL, getJwt: func_GetJwt) => async () =>
+    secureRequest<PlanUsage>(urlArg, getJwt, "GET", "/secure/user/plans/usage");
 
 export type PreviewPlanCouponArgs = {
     planId: number;
