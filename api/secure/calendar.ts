@@ -1999,6 +1999,8 @@ export function searchCalendars(urlArg: URL) {
         placeId?: number;
         page?: number;
         limit?: number;
+        /** Also return calendars that belong to a community (standalone only by default). */
+        includeCommunityCalendars?: boolean;
     }, options?: {
         signal: AbortSignal;
     }) => {
@@ -2013,6 +2015,9 @@ export function searchCalendars(urlArg: URL) {
         }
         if (args.limit) {
             url.searchParams.set("limit", args.limit.toString());
+        }
+        if (args.includeCommunityCalendars) {
+            url.searchParams.set("includeCommunityCalendars", "true");
         }
 
         const response = await safeFetch(url, {
