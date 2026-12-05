@@ -2627,6 +2627,8 @@ async (
 export type GetAccountEventTIcketsArgs = {
     page?: number; // @default 1
     limit?: number; // @default 10
+    /** upcoming (default): events not ended yet, soonest first; past: ended events, most recent first. */
+    period?: "upcoming" | "past";
 };
 
 export type GetAccountEventTicketResponse = {
@@ -2654,6 +2656,9 @@ async (
     }
     if (args?.limit) {
         url.searchParams.set("limit", args.limit.toString());
+    }
+    if (args?.period) {
+        url.searchParams.set("period", args.period);
     }
 
     const response = await safeFetch(url, {
