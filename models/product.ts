@@ -112,7 +112,13 @@ export interface AddonOrder {
 
 /** POST /secure/events/{id}/addons */
 export interface CreateEventAddonPayload {
-    productId: number;
+    /** An existing product to sell. Give either productId or product. */
+    productId?: number;
+    /**
+     * A new product to create and sell in the same request. It is only created if the add-on is
+     * (e.g. within the plan's add-on limit), so a refused add-on leaves no product behind.
+     */
+    product?: CreateProductPayload;
     priceCurrency: `${OrderCurrency}`;
     priceAmount: number;
     stock?: number | null;
@@ -134,7 +140,7 @@ export interface CreateEventAddonPayload {
  * and ticketTypeIds are cleared; omitted isHidden and rank are kept. Stock can't go
  * below the units already sold. The product can't be changed.
  */
-export type UpdateEventAddonPayload = Omit<CreateEventAddonPayload, "productId">;
+export type UpdateEventAddonPayload = Omit<CreateEventAddonPayload, "productId" | "product">;
 
 /** An add-on line of an event's paid (or since refunded) order, with units handed over and refunded. */
 export interface EventAddonSale {
