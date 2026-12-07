@@ -382,6 +382,7 @@ import {
     inviteEventGuests,
     inviteEventGuestsCSV,
     markCalendarEventAsFeatured,
+    payApprovalOrder,
     postEventFinancialsWithdraw,
     previewEventCoupon,
     purchaseEventTicket,
@@ -712,6 +713,7 @@ export class Client {
     purchaseEventTicket: ReturnType<typeof purchaseEventTicket>;
     getEventTicketPaymentStatus: ReturnType<typeof getEventTicketPaymentStatus>;
     switchTicketPaymentMethod: ReturnType<typeof switchTicketPaymentMethod>;
+    payApprovalOrder: ReturnType<typeof payApprovalOrder>;
     assignTicketToRSVP: ReturnType<typeof assignTicketToRSVP>;
     addTicketToRsvp: ReturnType<typeof addTicketToRsvp>;
     removeTicketFromUser: ReturnType<typeof removeTicketFromUser>;
@@ -1505,6 +1507,7 @@ export class Client {
             rest_api_url,
             getJwt,
         );
+        this.payApprovalOrder = payApprovalOrder(rest_api_url, getJwt);
         this.assignTicketToRSVP = assignTicketToRSVP(rest_api_url, getJwt);
         this.addTicketToRsvp = addTicketToRsvp(rest_api_url, getJwt);
         this.removeTicketFromUser = removeTicketFromUser(rest_api_url, getJwt);
