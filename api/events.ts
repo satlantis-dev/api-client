@@ -137,6 +137,13 @@ export interface EventDetails {
      * only resumes on-chain orders must filter on `onchainExpiresAt`.
      */
     userOrder?: UserPendingOrderInfo;
+    /**
+     * The guest's paid ticket order on a gated or full event, taken without payment
+     * (`deferPaymentUntilApproved`): `awaiting_approval` while the host reviews it or the
+     * guest is waitlisted, then `pending` with `paymentDueAt` once they're in. Authenticated
+     * callers only.
+     */
+    userApprovalOrder?: UserApprovalOrderInfo;
     isUnlisted: boolean;
     isHidingLocation?: boolean;
     /** Name of the venue (Google location, `googleId`) in event lists; absent when unknown or hidden. */
@@ -217,6 +224,25 @@ export interface UserPendingOrderInfo {
     createdAt: string;
 }
 
+/**
+ * A paid ticket order taken without payment until the guest is in: `awaiting_approval` while
+ * the RSVP is requested or waitlisted, then `pending` once approved or moved up, to be paid
+ * with `payApprovalOrder` before `paymentDueAt` or the seat goes to the next guest. Amounts
+ * are minor units (cents) for fiat, sats for BTC; dates are RFC3339 strings.
+ */
+export interface UserApprovalOrderInfo {
+    code: string;
+    status: "awaiting_approval" | "pending";
+    paymentDueAt?: string;
+    totalPrice: number;
+    currency: string;
+    priceCurrency?: PriceCurrency;
+    priceAmount?: number;
+    orderItems?: EventTicketPurchaseResponse["orderItems"];
+    cardMinimumTopUp?: number;
+    createdAt: string;
+}
+
 export interface PublicTicketDetails {
     id: number;
     code: string;
@@ -282,6 +308,8 @@ export interface EventRsvpItem {
     ticket: GetEventRsvpTicket;
     tickets?: GetEventRsvpTicket[];
     registrationAnswers: any;
+    /** The guest's paid ticket order taken without payment until they're in (see `UserApprovalOrderInfo`). */
+    approvalOrder?: UserApprovalOrderInfo;
 }
 
 export interface GetEventRsvpTicket {
@@ -1711,6 +1739,13 @@ export interface EventTicketPurchasePayload {
      * treated as `"lightning"` by the backend.
      */
     paymentMethod?: TicketPaymentMethod;
+    /**
+     * On a gated event, or a full event with a waitlist, a paid order is not charged before
+     * the guest is in: with this set it is taken without payment (`orderStatus`
+     * `awaiting_approval`) and paid later with `payApprovalOrder`. Without it such an order
+     * fails with 409. Ignored when no approval is needed.
+     */
+    deferPaymentUntilApproved?: boolean;
 }
 
 export type TicketPaymentMethod = "lightning" | "onchain";
@@ -1777,6 +1812,13 @@ export interface EventTicketPurchaseResponse {
         priceCurrency?: string;
         priceAmount?: number;
     }>;
+    /**
+     * Set on an order taken without payment until approval: `awaiting_approval` (no payment
+     * yet; `rsvpStatus` requested or waitlisted), then `pending` with `paymentDueAt`.
+     */
+    orderStatus?: "awaiting_approval" | "pending" | "paid" | "cancelled" | "refunded";
+    paymentDueAt?: string;
+    rsvpStatus?: string;
 }
 
 export type CouponErrorCode =
@@ -1922,6 +1964,43 @@ async (
         method: "POST",
         headers,
         body: JSON.stringify({ paymentMethod: args.paymentMethod }),
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<EventTicketPurchaseResponse>(response);
+};
+
+/**
+ * Starts, or resumes, the payment of the caller's ticket order that waited for approval, once
+ * they're in and before its `paymentDueAt`. Returns the payment like `purchaseEventTicket`;
+ * `paymentMethod` picks the rail of a BTC order. 409 when the order isn't awaiting payment.
+ */
+export const payApprovalOrder = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    args: {
+        paymentId: string;
+        paymentMethod?: TicketPaymentMethod;
+    },
+    xplatform?: XPlatform,
+): Promise<EventTicketPurchaseResponse | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/payments/${args.paymentId}/pay`;
+
+    const jwtToken = getJwt();
+    const headers = new Headers();
+    headers.set("Content-Type", "application/json");
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+    if (xplatform) {
+        headers.set("X-Platform", xplatform);
+    }
+
+    const response = await safeFetch(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(args.paymentMethod ? { paymentMethod: args.paymentMethod } : {}),
     });
     if (response instanceof Error) {
         return response;
