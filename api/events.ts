@@ -294,6 +294,9 @@ export interface GetEventRsvpTicket {
     ticketType: EventTicketType;
     purchasePrice: number;
     purchaseCurrency?: OrderCurrency;
+    /** What was paid per ticket in the currency it was priced in (minor units); differs from purchasePrice when a fiat-priced ticket was paid in sats. */
+    purchasePriceAmount?: number;
+    purchasePriceCurrency?: OrderCurrency;
     createdAt: string;
     checkedInAt: null | Date;
 }

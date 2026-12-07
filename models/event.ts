@@ -1,5 +1,6 @@
 import type { EventTicketType, RsvpStatus } from "../api/events.ts";
 import type { OrderStatus, PaymentMethod, PaymentStatus, RefundStatus } from "./order.ts";
+import type { OrderCurrency } from "./ticketing.ts";
 
 export type EventOrderItemHistory = {
     id: number;
@@ -25,6 +26,16 @@ export type EventOrderItemHistory = {
     couponCode?: string;
     couponDiscountAmount?: number;
     couponDiscountPercent?: number;
+    /**
+     * The line's price in the currency it was priced in (minor units), which differs from
+     * `currency` when a fiat-priced ticket was paid in sats: `priceAmount` is what was paid per
+     * unit, `displayOriginalPrice` the price before discounts, `displayCouponDiscount` the
+     * coupon discount. Absent on older lines.
+     */
+    priceCurrency?: OrderCurrency;
+    priceAmount?: number;
+    displayOriginalPrice?: number;
+    displayCouponDiscount?: number;
 };
 
 // Fee accounting for one paid transaction, in the same units as the payment it belongs to:
