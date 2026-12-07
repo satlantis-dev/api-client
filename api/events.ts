@@ -241,6 +241,12 @@ export interface UserApprovalOrderInfo {
     orderItems?: EventTicketPurchaseResponse["orderItems"];
     cardMinimumTopUp?: number;
     createdAt: string;
+    /**
+     * The guest is approved (RSVP accepted) but no seat of their ticket type is free yet: the
+     * order stays `awaiting_approval`, queued, and gets its `paymentDueAt` once a seat frees up.
+     * Paying before then returns 409.
+     */
+    waitingForSeat?: boolean;
 }
 
 export interface PublicTicketDetails {
