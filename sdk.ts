@@ -345,6 +345,7 @@ import {
     declineRsvp,
     deleteEventCoupon,
     deleteEventTicketType,
+    dismissTicketOrder,
     generateAiEventDescription,
     getAccountEventTickets,
     getCalendarEventTags,
@@ -714,6 +715,7 @@ export class Client {
     getEventTicketPaymentStatus: ReturnType<typeof getEventTicketPaymentStatus>;
     switchTicketPaymentMethod: ReturnType<typeof switchTicketPaymentMethod>;
     payApprovalOrder: ReturnType<typeof payApprovalOrder>;
+    dismissTicketOrder: ReturnType<typeof dismissTicketOrder>;
     assignTicketToRSVP: ReturnType<typeof assignTicketToRSVP>;
     addTicketToRsvp: ReturnType<typeof addTicketToRsvp>;
     removeTicketFromUser: ReturnType<typeof removeTicketFromUser>;
@@ -1508,6 +1510,7 @@ export class Client {
             getJwt,
         );
         this.payApprovalOrder = payApprovalOrder(rest_api_url, getJwt);
+        this.dismissTicketOrder = dismissTicketOrder(rest_api_url, getJwt);
         this.assignTicketToRSVP = assignTicketToRSVP(rest_api_url, getJwt);
         this.addTicketToRsvp = addTicketToRsvp(rest_api_url, getJwt);
         this.removeTicketFromUser = removeTicketFromUser(rest_api_url, getJwt);

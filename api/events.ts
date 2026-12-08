@@ -2014,6 +2014,32 @@ async (
     return handleResponse<EventTicketPurchaseResponse>(response);
 };
 
+/**
+ * Walks away from the caller's unpaid ticket order (SAT-6227): event details stop returning it
+ * as `userOrder`, so the event page offers "Get Tickets" again instead of "Complete payment".
+ * The order stays pending, so a payment that still arrives issues the ticket. Responds 204, so
+ * this yields `{}`. 409 once sats reached the order's address, or when it isn't awaiting
+ * payment (paid, closed, or an approved order); 404 when it isn't the caller's.
+ */
+export const dismissTicketOrder =
+    (urlArg: URL, getJwt: func_GetJwt) => async (args: { paymentId: string }): Promise<unknown | Error> => {
+        const jwtToken = getJwt();
+        if (!jwtToken) {
+            return new Error("jwt token is empty");
+        }
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/payments/${args.paymentId}/dismiss`;
+
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+
+        const response = await safeFetch(url, { method: "POST", headers });
+        if (response instanceof Error) {
+            return response;
+        }
+        return handleResponse(response);
+    };
+
 export const assignTicketToRSVP = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
     ticketTypeId: number,
