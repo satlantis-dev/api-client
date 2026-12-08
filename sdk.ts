@@ -231,6 +231,7 @@ import {
     searchCalendars,
     sendAnnouncementPreview,
     sendCohostEmailInviteToCalendarEvent,
+    setAnnouncementDiscussion,
     setOfficialCalendarToEvent,
     submitEventToCalendar,
     subscribeToCalendar,
@@ -649,6 +650,7 @@ export class Client {
     deleteAnnouncement: ReturnType<typeof deleteAnnouncement>;
     getAnnouncement: ReturnType<typeof getAnnouncement>;
     getAnnouncementDeliveries: ReturnType<typeof getAnnouncementDeliveries>;
+    setAnnouncementDiscussion: ReturnType<typeof setAnnouncementDiscussion>;
     putAnnouncementContent: ReturnType<typeof putAnnouncementContent>;
     republishAnnouncement: ReturnType<typeof republishAnnouncement>;
     postCalendarEventNote: ReturnType<typeof postCalendarEventNote>;
@@ -1415,6 +1417,7 @@ export class Client {
         this.deleteAnnouncement = deleteAnnouncement(rest_api_url, getJwt);
         this.getAnnouncement = getAnnouncement(rest_api_url, getJwt);
         this.getAnnouncementDeliveries = getAnnouncementDeliveries(rest_api_url, getJwt);
+        this.setAnnouncementDiscussion = setAnnouncementDiscussion(rest_api_url, getJwt);
         this.putAnnouncementContent = putAnnouncementContent(rest_api_url, getJwt);
         this.republishAnnouncement = republishAnnouncement(rest_api_url, getJwt);
         this.sendAnnouncementPreview = sendAnnouncementPreview(

@@ -930,6 +930,33 @@ async (args: {
     return handleResponse<CalendarEventAnnouncement>(response);
 };
 
+// setAnnouncementDiscussion shows a sent announcement in the event discussion,
+// or hides it from there, without sending it again. Event admins only.
+export const setAnnouncementDiscussion = (urlArg: URL, getJwt: () => string) =>
+async (args: {
+    calendarEventId: number;
+    announcementId: number;
+    toDiscussion: boolean;
+}) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.calendarEventId}/announcements/${args.announcementId}/discussion`;
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+    const response = await safeFetch(url, {
+        method: "PUT",
+        body: JSON.stringify({ toDiscussion: args.toDiscussion }),
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<CalendarEventAnnouncement>(response);
+};
+
 // getAnnouncementDeliveries lists the guests an announcement was sent to, with
 // email delivery/open and notification read status. Event admins only.
 export const getAnnouncementDeliveries = (urlArg: URL, getJwt: () => string) =>
