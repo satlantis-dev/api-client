@@ -1370,7 +1370,7 @@ export class Client {
         this.getEventRsvps = getEventRsvps(rest_api_url, getJwt);
         this.getEventUserPermission = getEventUserPermission(rest_api_url, getJwt);
         this.getEventAttendees = getEventAttendees(rest_api_url, getJwt);
-        this.getPublicEventRsvps = getPublicEventRsvps(rest_api_url);
+        this.getPublicEventRsvps = getPublicEventRsvps(rest_api_url, getJwt);
         this.updateRsvpStatus = updateRsvpStatus(rest_api_url, getJwt);
         this.acceptRsvp = acceptRsvp(rest_api_url, getJwt);
         this.rejectRsvp = rejectRsvp(rest_api_url, getJwt);

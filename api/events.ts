@@ -170,6 +170,9 @@ export interface EventDetails {
     // The organizer's plan allows embedding the ticket picker on another site
     // (/embed/events/{id}/tickets). Growth and Pro for now.
     ticketEmbedEnabled?: boolean;
+    // The caller has no ticket (accepted RSVP): calendarEventRsvps and knownAttendees
+    // hold at most 6 attendees each; the counters are still complete.
+    attendeesRestricted?: boolean;
     userRsvp?: {
         id: number;
         accountId: number;
@@ -281,6 +284,8 @@ export interface PublicTicketDetails {
         id: number;
         name: string;
         email: string;
+        // The holder's RSVP status for the event, null without an RSVP.
+        rsvpStatus?: string | null;
     };
     couponCode?: string;
     couponDiscountAmount?: number;
@@ -615,6 +620,9 @@ export interface PublicEventRsvpsResponse {
     total: number;
     page: number;
     limit: number;
+    // The caller has no ticket (accepted RSVP): items is only a preview of the first
+    // 6 RSVPs (none after page 1), total still counts them all.
+    restricted?: boolean;
 }
 
 export interface GetPublicEventRsvpsArgs {
@@ -626,7 +634,9 @@ export interface GetPublicEventRsvpsArgs {
     status?: string;
 }
 
-export const getPublicEventRsvps = (urlArg: URL) =>
+// Signed-in callers send their token: only guests with a ticket and event staff
+// get the full list, everyone else a preview (see PublicEventRsvpsResponse.restricted).
+export const getPublicEventRsvps = (urlArg: URL, getJwt?: func_GetJwt) =>
 async (
     args: GetPublicEventRsvpsArgs,
 ): Promise<PublicEventRsvpsResponse | Error> => {
@@ -640,8 +650,15 @@ async (
         url.searchParams.set(key, String(value));
     }
 
+    const headers = new Headers();
+    const jwtToken = getJwt?.();
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+
     const response = await safeFetch(url, {
         method: "GET",
+        headers,
     });
 
     if (response instanceof Error) {
