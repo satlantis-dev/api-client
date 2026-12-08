@@ -308,6 +308,8 @@ export interface EventRsvpItem {
     rsvpStatus: "accepted" | "tentative" | "declined" | "waitlisted" | "requested" | "rejected" | "invited";
     profileUrl: string;
     registrationTime: string;
+    /** When the guest got their current status: first ticket bought or issued when Going with a ticket, else the status change. */
+    statusUpdatedAt?: string;
     about: string;
     nip05: string;
     lightningAddress?: string;
