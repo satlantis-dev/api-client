@@ -24,6 +24,7 @@ import type { CalendarEventTag } from "../../models/event.ts";
 import { createSecureUrl } from "../../helpers/util.ts";
 import type { CalendarEventTicketOrderPayment } from "../../models/ticketing.ts";
 import type {
+    AnnouncementRecipient,
     CalendarDTO,
     CalendarEventCohostRole,
     CalendarEventSpeaker,
@@ -900,6 +901,31 @@ async (args: {
         return response;
     }
     return handleResponse<CalendarEventNote>(response);
+};
+
+// getAnnouncementDeliveries lists the guests an announcement was sent to, with
+// email delivery/open and notification read status. Event admins only.
+export const getAnnouncementDeliveries = (urlArg: URL, getJwt: () => string) =>
+async (args: {
+    calendarEventId: number;
+    announcementId: number;
+}) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.calendarEventId}/announcements/${args.announcementId}/deliveries`;
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+    const response = await safeFetch(url, {
+        method: "GET",
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<AnnouncementRecipient[]>(response);
 };
 
 export const deleteAnnouncement = (urlArg: URL, getJwt: () => string) =>

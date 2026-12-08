@@ -180,6 +180,7 @@ import {
     GetAccountEventsFromCalendar,
     GetAccountPaymentsFromCalendar,
     getAccountRolesForCalendar,
+    getAnnouncementDeliveries,
     getCalendarByID,
     getCalendarEventCohosts,
     getCalendarEventDraftById,
@@ -645,6 +646,7 @@ export class Client {
     >;
     sendAnnouncementPreview: ReturnType<typeof sendAnnouncementPreview>;
     deleteAnnouncement: ReturnType<typeof deleteAnnouncement>;
+    getAnnouncementDeliveries: ReturnType<typeof getAnnouncementDeliveries>;
     putAnnouncementContent: ReturnType<typeof putAnnouncementContent>;
     republishAnnouncement: ReturnType<typeof republishAnnouncement>;
     postCalendarEventNote: ReturnType<typeof postCalendarEventNote>;
@@ -1409,6 +1411,7 @@ export class Client {
             getJwt,
         );
         this.deleteAnnouncement = deleteAnnouncement(rest_api_url, getJwt);
+        this.getAnnouncementDeliveries = getAnnouncementDeliveries(rest_api_url, getJwt);
         this.putAnnouncementContent = putAnnouncementContent(rest_api_url, getJwt);
         this.republishAnnouncement = republishAnnouncement(rest_api_url, getJwt);
         this.sendAnnouncementPreview = sendAnnouncementPreview(

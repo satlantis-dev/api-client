@@ -38,6 +38,39 @@ export interface CalendarEventAnnouncement {
     emailRecipientIds: number[] | null;
 }
 
+export type AnnouncementDeliveryStatus =
+    | "sent" // accepted by SendGrid, no delivery report yet
+    | "deferred" // receiving server temporarily refusing it; SendGrid retries
+    | "delivered" // accepted by the receiving server, or notification stored
+    | "bounced" // receiving server rejected it
+    | "dropped" // SendGrid did not send it (unsubscribed, earlier bounce, spam report…)
+    | "failed" // sending to SendGrid failed
+    | "skipped"; // nothing to send to (no email address)
+
+// How an announcement reached a guest over one channel.
+export interface AnnouncementChannelDelivery {
+    status: AnnouncementDeliveryStatus;
+    statusReason?: string;
+    // Address the email went to.
+    email?: string;
+    // Missing for emails sent before delivery tracking.
+    sentAt?: string;
+    deliveredAt?: string;
+    // Email only: first open (needs the guest's mail app to load images).
+    openedAt?: string;
+    // Notification only: read by the guest; missing if the guest deleted it.
+    read?: boolean;
+    // False for emails sent before delivery tracking: only "sent" is known.
+    tracked: boolean;
+}
+
+// One guest an announcement was sent to (GET .../announcements/{id}/deliveries, event admins only).
+export interface AnnouncementRecipient {
+    account: PublicAccount;
+    email?: AnnouncementChannelDelivery;
+    notification?: AnnouncementChannelDelivery;
+}
+
 export interface CalendarEventNote {
     id: number;
     calendarEventId: number;
