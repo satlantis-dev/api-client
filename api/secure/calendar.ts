@@ -26,6 +26,7 @@ import type { CalendarEventTicketOrderPayment } from "../../models/ticketing.ts"
 import type {
     AnnouncementRecipient,
     CalendarDTO,
+    CalendarEventAnnouncement,
     CalendarEventCohostRole,
     CalendarEventSpeaker,
     Cohost,
@@ -901,6 +902,32 @@ async (args: {
         return response;
     }
     return handleResponse<CalendarEventNote>(response);
+};
+
+// getAnnouncement gets one announcement of an event: for a guest it was sent to
+// (by email or notification), even when it isn't in the discussion, or for an
+// event admin. Others get a 404 error. emailRecipientIds is null for guests.
+export const getAnnouncement = (urlArg: URL, getJwt: () => string) =>
+async (args: {
+    calendarEventId: number;
+    announcementId: number;
+}) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.calendarEventId}/announcements/${args.announcementId}`;
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+    const response = await safeFetch(url, {
+        method: "GET",
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<CalendarEventAnnouncement>(response);
 };
 
 // getAnnouncementDeliveries lists the guests an announcement was sent to, with
