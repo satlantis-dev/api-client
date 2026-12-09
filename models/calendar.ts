@@ -78,6 +78,24 @@ export interface CalendarEventNote {
     note: Note;
 }
 
+/** One emoji's reactions on a note in an event's discussion (a "+" like counts as ❤️). */
+export type EventDiscussionReaction = {
+    emoji: string;
+    /** Number of accounts that reacted with it */
+    count: number;
+    /** Whether the signed-in caller reacted with it */
+    reactedByUser: boolean;
+};
+
+/** Reactions in an event's discussion by note ID, most used emoji first; notes without reactions are left out. */
+export type EventDiscussionReactions = Record<number, EventDiscussionReaction[]>;
+
+export type EventDiscussionReactionResponse = {
+    noteId: number;
+    /** The note's reactions after the change */
+    reactions: EventDiscussionReaction[];
+};
+
 export type EventInterest = {
     id: number;
     name: string;

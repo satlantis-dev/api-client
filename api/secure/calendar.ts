@@ -30,6 +30,7 @@ import type {
     CalendarEventCohostRole,
     CalendarEventSpeaker,
     Cohost,
+    EventDiscussionReactionResponse,
 } from "../../models/calendar.ts";
 
 // https://github.com/satlantis-dev/api/blob/dev/shared/models.go#L17
@@ -1088,6 +1089,35 @@ export const postCalendarEventNote =
             return response;
         }
         return handleResponse<CalendarEventNote>(response);
+    };
+
+/**
+ * Sets the caller's emoji reaction on a comment, announcement or reply in an event's discussion.
+ * One reaction per note: another emoji replaces it, the same emoji removes it.
+ */
+export const postEventDiscussionReaction =
+    (urlArg: URL, getJwt: () => string) =>
+    async (args: { eventId: number; noteId: number; event: NostrEvent }) => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/events/${args.eventId}/discussion/reactions`;
+
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+
+        const response = await safeFetch(url, {
+            method: "POST",
+            body: JSON.stringify({ noteId: args.noteId, event: args.event }),
+            headers,
+        });
+        if (response instanceof Error) {
+            return response;
+        }
+        return handleResponse<EventDiscussionReactionResponse>(response);
     };
 
 export const deletePlaceCalendarEvent =

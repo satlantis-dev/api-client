@@ -215,6 +215,7 @@ import {
     postCalendarEventAnnouncementV2,
     postCalendarEventNote,
     postCalendarEventRSVP,
+    postEventDiscussionReaction,
     postPlaceCalendarEvent,
     putAnnouncementContent as putAnnouncementContent,
     putUpdateCalendarEvent,
@@ -357,6 +358,7 @@ import {
     getEventCouponByCode,
     getEventCoupons,
     getEventDetails,
+    getEventDiscussionReactions,
     getEventFinancialsSummary,
     getEventFinancialsWithdrawalFeeEstimations,
     getEventFinancialsWithdrawalStatus,
@@ -615,6 +617,7 @@ export class Client {
 
     // Event Details getEventDetails
     getEventDetails: ReturnType<typeof getEventDetails>;
+    getEventDiscussionReactions: ReturnType<typeof getEventDiscussionReactions>;
     getPublicTicketDetails: ReturnType<typeof getPublicTicketDetails>;
     // Calendar Events
     getEvents: ReturnType<typeof getEvents>;
@@ -655,6 +658,7 @@ export class Client {
     putAnnouncementContent: ReturnType<typeof putAnnouncementContent>;
     republishAnnouncement: ReturnType<typeof republishAnnouncement>;
     postCalendarEventNote: ReturnType<typeof postCalendarEventNote>;
+    postEventDiscussionReaction: ReturnType<typeof postEventDiscussionReaction>;
     putUpdateCalendarEvent: ReturnType<typeof putUpdateCalendarEvent>;
     relistCalendarEvent: ReturnType<typeof relistCalendarEvent>;
     unlistCalendarEvent: ReturnType<typeof unlistCalendarEvent>;
@@ -1385,6 +1389,7 @@ export class Client {
         this.getNearbyEvents = getNearbyEvents(rest_api_url, getJwt);
         this.getRecommendedEvents = getRecommendedEvents(rest_api_url, getJwt);
         this.getEventDetails = getEventDetails(rest_api_url, getJwt);
+        this.getEventDiscussionReactions = getEventDiscussionReactions(rest_api_url, getJwt);
         this.getPublicTicketDetails = getPublicTicketDetails(rest_api_url);
 
         // Check username availability in satlantis
@@ -1427,6 +1432,7 @@ export class Client {
             getJwt,
         );
         this.postCalendarEventNote = postCalendarEventNote(rest_api_url, getJwt);
+        this.postEventDiscussionReaction = postEventDiscussionReaction(rest_api_url, getJwt);
         this.putUpdateCalendarEvent = putUpdateCalendarEvent(rest_api_url, getJwt);
         this.relistCalendarEvent = relistCalendarEvent(rest_api_url, getJwt);
         this.unlistCalendarEvent = unlistCalendarEvent(rest_api_url, getJwt);
@@ -2859,6 +2865,34 @@ export class Client {
             return res;
         }
         return { postResult: res, event };
+    };
+
+    /**
+     * Signs a kind 7 reaction with the emoji and sets it as the caller's reaction on a comment,
+     * announcement or reply in an event's discussion (the same emoji again removes it).
+     */
+    reactToEventDiscussionNote = async (args: {
+        eventId: number;
+        note: { id: number; nostrId: string; pubkey: string; kind: number };
+        emoji: string;
+    }) => {
+        const signer = await this.getNostrSigner();
+        if (signer instanceof Error) {
+            return signer;
+        }
+        const event = await prepareNostrEvent(signer, {
+            kind: NostrKind.REACTION,
+            content: args.emoji,
+            tags: [
+                ["e", args.note.nostrId],
+                ["p", args.note.pubkey],
+                ["k", String(args.note.kind)],
+            ],
+        });
+        if (event instanceof Error) {
+            return event;
+        }
+        return this.postEventDiscussionReaction({ eventId: args.eventId, noteId: args.note.id, event });
     };
 
     createCalendarEventAnnouncementV2 = async (args: {

@@ -11,6 +11,7 @@ import type {
     CalendarEventNote,
     CalendarEventRSVP,
     CalendarEventType,
+    EventDiscussionReactions,
     PublicCalendarEventSpeaker,
     PublicCohost,
 } from "../models/calendar.ts";
@@ -416,6 +417,30 @@ async (
         return response;
     }
     return handleResponse<EventDetails>(response);
+};
+
+/** Emoji reactions on the comments, announcements and replies in an event's discussion. */
+export const getEventDiscussionReactions = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    args: { eventId: number },
+): Promise<EventDiscussionReactions | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/events/${args.eventId}/discussion/reactions`;
+
+    const headers = new Headers();
+    const jwtToken = getJwt();
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+
+    const response = await safeFetch(url, {
+        method: "GET",
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<EventDiscussionReactions>(response);
 };
 
 export const getPublicTicketDetails = (urlArg: URL) =>
