@@ -397,6 +397,7 @@ import {
     saveRegistrationQuestions,
     saveRsvpConfirmationMessage,
     sendInviteAttendeesPreview,
+    sendRsvpConfirmationPreview,
     switchTicketPaymentMethod,
     unmarkCalendarEventAsFeatured,
     updateEventCoupon,
@@ -678,6 +679,7 @@ export class Client {
     downloadCalendarEventIcsFile: ReturnType<typeof downloadCalendarEventIcsFile>;
     saveRegistrationQuestions: ReturnType<typeof saveRegistrationQuestions>;
     saveRsvpConfirmationMessage: ReturnType<typeof saveRsvpConfirmationMessage>;
+    sendRsvpConfirmationPreview: ReturnType<typeof sendRsvpConfirmationPreview>;
     unmarkCalendarEventAsFeatured: ReturnType<
         typeof unmarkCalendarEventAsFeatured
     >;
@@ -1459,6 +1461,10 @@ export class Client {
             getJwt,
         );
         this.saveRsvpConfirmationMessage = saveRsvpConfirmationMessage(
+            rest_api_url,
+            getJwt,
+        );
+        this.sendRsvpConfirmationPreview = sendRsvpConfirmationPreview(
             rest_api_url,
             getJwt,
         );

@@ -1073,6 +1073,52 @@ async (
     }>(response);
 };
 
+/**
+ * Sends an event admin a preview of the email guests get once registered (RSVP accepted),
+ * with the registration confirmation message they would see: a ticket type's own message,
+ * else the event's. Nothing is stored.
+ */
+export const sendRsvpConfirmationPreview = (urlArg: URL, getJwt: func_GetJwt) =>
+async (args: {
+    eventId: number;
+    email: string;
+    /** Preview as a guest with a ticket of this ticket type: its name and its own message. */
+    ticketTypeId?: number;
+    /** Ticket type name to show instead of ticketTypeId's, e.g. for one not saved yet. */
+    ticketTypeName?: string;
+    /**
+     * Unsaved message to preview: the ticket type's when ticketTypeId or ticketTypeName is
+     * set, else the event's. One without a title means none. Omit it for the saved messages.
+     */
+    confirmationMessage?: EventRsvpConfirmationMessage;
+}): Promise<{} | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.eventId}/confirmation-message/preview`;
+
+    const jwtToken = getJwt();
+    const headers = new Headers();
+    headers.set("Content-Type", "application/json");
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+
+    const payload = {
+        email: args.email,
+        ticketTypeId: args.ticketTypeId,
+        ticketTypeName: args.ticketTypeName,
+        confirmationMessage: args.confirmationMessage,
+    };
+    const response = await safeFetch(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<{}>(response);
+};
+
 export const markCalendarEventAsFeatured = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
     eventId: number,
