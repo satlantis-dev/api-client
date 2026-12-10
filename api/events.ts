@@ -157,6 +157,9 @@ export interface EventDetails {
     stripeStatus?: {
         isValid: boolean;
         reason?: string;
+        /** Linked Stripe account (acct_xxx) and its status; set for event admins when an account is linked. */
+        stripeAccountId?: string;
+        status?: string;
     };
     guestListCounters?: {
         going: number;
