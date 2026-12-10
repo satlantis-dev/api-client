@@ -342,6 +342,7 @@ import {
     addTicketToRsvp,
     assignTicketToRSVP,
     cancelEventTicket,
+    cancelOwnEventTicket,
     changeTicketType,
     createCalendarEventTag,
     createEventCoupon,
@@ -703,6 +704,7 @@ export class Client {
     updateEventTicketType: ReturnType<typeof updateEventTicketType>;
     updateEventTicketStatus: ReturnType<typeof updateEventTicketStatus>;
     cancelEventTicket: ReturnType<typeof cancelEventTicket>;
+    cancelOwnEventTicket: ReturnType<typeof cancelOwnEventTicket>;
     refundEventTicket: ReturnType<typeof refundEventTicket>;
     changeTicketType: ReturnType<typeof changeTicketType>;
     deleteEventTicketType: ReturnType<typeof deleteEventTicketType>;
@@ -1500,6 +1502,7 @@ export class Client {
             getJwt,
         );
         this.cancelEventTicket = cancelEventTicket(rest_api_url, getJwt);
+        this.cancelOwnEventTicket = cancelOwnEventTicket(rest_api_url, getJwt);
         this.refundEventTicket = refundEventTicket(rest_api_url, getJwt);
         this.changeTicketType = changeTicketType(rest_api_url, getJwt);
         this.deleteEventTicketType = deleteEventTicketType(rest_api_url, getJwt);
