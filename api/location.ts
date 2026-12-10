@@ -372,7 +372,8 @@ async (args: {
         readonly picture: string;
         readonly pubKey: string;
     }>(response);
-    if (owner instanceof ApiError && owner.text.includes("record not found")) {
+    // The api answers 404 when the location has no verified owner.
+    if (owner instanceof ApiError && owner.status === 404) {
         return undefined;
     }
     return owner;
