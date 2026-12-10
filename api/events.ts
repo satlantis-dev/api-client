@@ -1,6 +1,7 @@
 import { type NostrEvent, NostrKind, prepareNostrEvent, type Tag } from "@blowater/nostr-sdk";
 import type { func_GetJwt, func_GetNostrSigner } from "@satlantis/api-client";
 import { OrderCurrency } from "../models/ticketing.ts";
+import type { CommunityTheme } from "../models/community.ts";
 import type { AddonOrder } from "../models/product.ts";
 import { copyURL, generateUUID, handleResponse } from "../helpers/_helper.ts";
 import { safeFetch } from "../helpers/safe-fetch.ts";
@@ -93,6 +94,9 @@ export interface EventDetails {
     notes: CalendarEventNote[];
     officialCalendar?: Calendar;
     officialCalendarId?: number;
+    /** The event's own page theme; unset means it inherits its community's theme. */
+    themeId?: number;
+    theme?: CommunityTheme;
     pubkey: string;
     sig: string;
     start: string;

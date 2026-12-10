@@ -801,6 +801,41 @@ export const hideAttendeesCalendarEvent =
         return;
     };
 
+/**
+ * Sets the theme of an event's page. A null `themeId` clears it, so the event
+ * inherits its community's theme (or the default).
+ */
+export const setEventTheme =
+    (urlArg: URL, getJwt: () => string) =>
+    async (args: { eventId: number; themeId: number | null }): Promise<void | Error> => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/events/${args.eventId}/theme`;
+
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+
+        const body = JSON.stringify({ themeId: args.themeId });
+
+        const response = await safeFetch(url, {
+            method: "PUT",
+            body,
+            headers,
+        });
+        if (response instanceof Error) {
+            return response;
+        }
+        const result = await handleResponse<{}>(response);
+        if (result instanceof Error) {
+            return result;
+        }
+        return;
+    };
+
 export const unhideLocationCalendarEvent =
     (urlArg: URL, getJwt: () => string) => async (args: { eventId: number }): Promise<void | Error> => {
         const jwtToken = getJwt();

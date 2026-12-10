@@ -1,6 +1,6 @@
 import type { Interest, Location, Note, Place } from "../sdk.ts";
 import type { AccountDTO, AccountMiniDTO, PublicAccount } from "./account.ts";
-import type { Community } from "./community.ts";
+import type { Community, CommunityTheme } from "./community.ts";
 import type { CalendarEventTag } from "./event.ts";
 import type { EventRegistrationAnswer } from "../api/secure/calendar.ts";
 
@@ -156,6 +156,9 @@ export type CalendarEvent = {
     account: PublicAccount;
     cohosts: Cohost[];
     isHidingAttendees?: boolean;
+    /** The event's own page theme; unset means it inherits its community's theme. */
+    themeId?: number;
+    theme?: CommunityTheme;
     announcements: CalendarEventAnnouncement[];
     content: string;
     createdAt: string;
