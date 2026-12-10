@@ -1390,7 +1390,7 @@ export class Client {
         this.getRecommendedEvents = getRecommendedEvents(rest_api_url, getJwt);
         this.getEventDetails = getEventDetails(rest_api_url, getJwt);
         this.getEventDiscussionReactions = getEventDiscussionReactions(rest_api_url, getJwt);
-        this.getPublicTicketDetails = getPublicTicketDetails(rest_api_url);
+        this.getPublicTicketDetails = getPublicTicketDetails(rest_api_url, getJwt);
 
         // Check username availability in satlantis
 
@@ -4362,6 +4362,7 @@ export * from "./api/premium.ts";
 export * from "./api/place.ts";
 export * from "./api/share_types.ts";
 export * from "./api/secure/account.ts";
+export type { CalendarEventSummary } from "./api/secure/calendar.ts";
 export * from "./api/secure/presign.ts";
 export * from "./api/secure/place.ts";
 // types

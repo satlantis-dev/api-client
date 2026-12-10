@@ -19,7 +19,8 @@ import {
     type SearchAccountDTO,
 } from "../../sdk.ts";
 import type { AnswerType } from "../events.ts";
-import type { AccountDTO } from "../../models/account.ts";
+import type { AccountDTO, PublicAccount } from "../../models/account.ts";
+import type { CalendarEventType } from "../../models/calendar.ts";
 import type { CalendarEventTag } from "../../models/event.ts";
 import { createSecureUrl } from "../../helpers/util.ts";
 import type { CalendarEventTicketOrderPayment } from "../../models/ticketing.ts";
@@ -115,6 +116,45 @@ export interface CalendarEventNotePost {
     calendarEventId: number;
 }
 
+/**
+ * What GET /events/{id}/basic returns: the event's summary fields, without its nostr data
+ * (dtag, atag, pubkey, tags, content…), RSVPs or notes.
+ */
+export interface CalendarEventSummary {
+    id: number;
+    accountId: number;
+    account?: PublicAccount;
+    title: string;
+    summary: string;
+    image: string;
+    start: string;
+    startTzId: string;
+    end: string;
+    endTzId: string;
+    location: string;
+    /** Name of the venue matching the event's Google place; absent when there is none or the location is hidden. */
+    venueName?: string;
+    googleId?: string;
+    placeId: number | null;
+    place?: { id: number; name: string; [key: string]: unknown };
+    country?: Record<string, unknown>;
+    typeId: number;
+    type?: CalendarEventType;
+    url: string;
+    website: string;
+    featured: boolean;
+    isUnlisted: boolean;
+    isHidingAttendees: boolean;
+    isHidingLocation: boolean;
+    isOnline: boolean;
+    isExternallyManaged: boolean;
+    officialCalendarId?: number;
+    officialCalendar?: Calendar;
+    attendeeCount: number;
+    sampleAttendees?: PublicAccount[];
+    knownAttendees?: PublicAccount[];
+}
+
 export const getEventById = (urlArg: URL) => async (args: { id: number }) => {
     const url = copyURL(urlArg);
     url.pathname = `/events/${args.id}/basic`;
@@ -122,7 +162,7 @@ export const getEventById = (urlArg: URL) => async (args: { id: number }) => {
     if (response instanceof Error) {
         return response;
     }
-    return handleResponse<CalendarEvent>(response);
+    return handleResponse<CalendarEventSummary>(response);
 };
 
 /**

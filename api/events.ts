@@ -443,15 +443,26 @@ async (
     return handleResponse<EventDiscussionReactions>(response);
 };
 
-export const getPublicTicketDetails = (urlArg: URL) =>
+/**
+ * GET /tickets/public/{code}. Without a JWT it returns only the ticket the code names (or the
+ * order's tickets for an order code), with no holder emails; the buyer and the event's staff get
+ * every paid ticket the buyer has for the event, emails included.
+ */
+export const getPublicTicketDetails = (urlArg: URL, getJwt: () => string) =>
 async (
     args: { code: string },
 ): Promise<PublicTicketDetails[] | Error> => {
     const url = copyURL(urlArg);
     url.pathname = `/tickets/public/${args.code}`;
 
+    const headers = new Headers();
+    const jwtToken = getJwt();
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
     const response = await safeFetch(url, {
         method: "GET",
+        headers,
     });
     if (response instanceof Error) {
         return response;
