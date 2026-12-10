@@ -178,6 +178,8 @@ export interface EventDetails {
     // The organizer's plan allows embedding the ticket picker on another site
     // (/embed/events/{id}/tickets). Growth and Pro for now.
     ticketEmbedEnabled?: boolean;
+    /** The event's community owner's plan lets its events show the community's own top bar. */
+    brandedShell?: boolean;
     // The caller has no ticket (accepted RSVP): calendarEventRsvps and knownAttendees
     // hold at most 6 attendees each; the counters are still complete.
     attendeesRestricted?: boolean;

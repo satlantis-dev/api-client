@@ -42,6 +42,8 @@ export type PlanLimits = {
     readonly addonsPerEvent: number;
     readonly platformFeePercent: number;
     readonly ticketEmbed: boolean;
+    /** Events of the account's communities show the community's own top bar (Pro). */
+    readonly communityBrandedEvents: boolean;
     readonly mcpAccess: boolean;
 };
 
