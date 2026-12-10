@@ -1467,6 +1467,37 @@ export type CancelEventTicketResponse = {
     message: string;
 };
 
+/**
+ * Cancels one of the caller's own tickets, without a refund. Only the ticket's holder can;
+ * the ticket must be active and the event not started. A 409 means it is the last active
+ * ticket of the registration: cancel the registration (RSVP) instead.
+ */
+export const cancelOwnEventTicket = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    { ticketId }: CancelEventTicketArgs,
+): Promise<CancelEventTicketResponse | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/tickets/${ticketId}/cancel-own`;
+
+    const jwtToken = getJwt();
+    const headers = new Headers();
+    headers.set("Content-Type", "application/json");
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+
+    const response = await safeFetch(url, {
+        method: "POST",
+        headers,
+    });
+
+    if (response instanceof Error) {
+        return response;
+    }
+
+    return handleResponse<CancelEventTicketResponse>(response);
+};
+
 export const cancelEventTicket = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
     { ticketId }: CancelEventTicketArgs,
