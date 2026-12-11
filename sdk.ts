@@ -233,6 +233,7 @@ import {
     sendAnnouncementPreview,
     sendCohostEmailInviteToCalendarEvent,
     setAnnouncementDiscussion,
+    setEventFontStyle,
     setEventTheme,
     setOfficialCalendarToEvent,
     submitEventToCalendar,
@@ -667,6 +668,7 @@ export class Client {
     unhideAttendeesCalendarEvent: ReturnType<typeof unhideAttendeesCalendarEvent>;
     hideAttendeesCalendarEvent: ReturnType<typeof hideAttendeesCalendarEvent>;
     setEventTheme: ReturnType<typeof setEventTheme>;
+    setEventFontStyle: ReturnType<typeof setEventFontStyle>;
     hideLocationCalendarEvent: ReturnType<typeof hideLocationCalendarEvent>;
     unhideLocationCalendarEvent: ReturnType<typeof unhideLocationCalendarEvent>;
     respondCalendarEventCohostInvitation: ReturnType<
@@ -1442,6 +1444,7 @@ export class Client {
         this.unlistCalendarEvent = unlistCalendarEvent(rest_api_url, getJwt);
         this.hideAttendeesCalendarEvent = hideAttendeesCalendarEvent(rest_api_url, getJwt);
         this.setEventTheme = setEventTheme(rest_api_url, getJwt);
+        this.setEventFontStyle = setEventFontStyle(rest_api_url, getJwt);
         this.unhideAttendeesCalendarEvent = unhideAttendeesCalendarEvent(rest_api_url, getJwt);
         this.hideLocationCalendarEvent = hideLocationCalendarEvent(rest_api_url, getJwt);
         this.unhideLocationCalendarEvent = unhideLocationCalendarEvent(rest_api_url, getJwt);
