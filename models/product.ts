@@ -84,8 +84,10 @@ export interface CalendarEventAddon {
 
 /** An add-on as GET /events/{id}/addons and the add-on mutations return it. */
 export interface CalendarEventAddonResponse extends CalendarEventAddon {
-    /** Units in paid and pending orders */
+    /** Units in paid and pending orders, less refunds */
     soldQuantity: number;
+    /** Of soldQuantity, the units in pending orders still awaiting payment (held, not yet paid) */
+    pendingQuantity: number;
     /** stock minus soldQuantity (never below 0); null when stock is unlimited */
     remainingStock: number | null;
     isSoldOut: boolean;
