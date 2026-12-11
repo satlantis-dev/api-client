@@ -21,7 +21,7 @@ import {
 import type { AnswerType } from "../events.ts";
 import type { AccountDTO, PublicAccount } from "../../models/account.ts";
 import type { CalendarEventType } from "../../models/calendar.ts";
-import type { FontStyleSlug } from "../../models/community.ts";
+import type { BackgroundTextureSlug, FontStyleSlug } from "../../models/community.ts";
 import type { CalendarEventTag } from "../../models/event.ts";
 import { createSecureUrl } from "../../helpers/util.ts";
 import type { CalendarEventTicketOrderPayment } from "../../models/ticketing.ts";
@@ -871,6 +871,42 @@ export const setEventFontStyle =
         }
         return;
     };
+
+/**
+ * Sets the background texture of an event's page. A null `backgroundTexture` clears it, so the event
+ * inherits its community's texture (or none).
+ */
+export const setEventBackgroundTexture = (urlArg: URL, getJwt: () => string) =>
+async (
+    args: { eventId: number; backgroundTexture: BackgroundTextureSlug | null },
+): Promise<void | Error> => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.eventId}/background-texture`;
+
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+
+    const body = JSON.stringify({ backgroundTexture: args.backgroundTexture });
+
+    const response = await safeFetch(url, {
+        method: "PUT",
+        body,
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    const result = await handleResponse<{}>(response);
+    if (result instanceof Error) {
+        return result;
+    }
+    return;
+};
 
 export const unhideLocationCalendarEvent =
     (urlArg: URL, getJwt: () => string) => async (args: { eventId: number }): Promise<void | Error> => {

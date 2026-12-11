@@ -5,6 +5,7 @@ import { safeFetch } from "../helpers/safe-fetch.ts";
 import type { OfflinePaymentMethod, PaymentMethod, PaymentStatus } from "../models/order.ts";
 import type {
     AccountCommunityRole,
+    BackgroundTextureSlug,
     Community,
     CommunityCouponPreview,
     CommunityDTO,
@@ -1163,6 +1164,7 @@ export type CreateCommunityArgs = {
     chatLinks?: Record<string, unknown>;
     themeId?: number;
     fontStyle?: FontStyleSlug | ""; // "" clears it back to the default
+    backgroundTexture?: BackgroundTextureSlug | ""; // "" clears it
     logo?: string;
     whopId?: string;
     paymentMethods?: PaymentMethod[];
@@ -1235,8 +1237,9 @@ export type UpdateCommunityArgs = {
     faq?: CommunityFAQ[];
     socialLinks?: Record<string, string>;
     chatLinks?: Record<string, string>;
-    themeId?: number;
+    themeId?: number; // 0 clears it, back to the default look
     fontStyle?: FontStyleSlug | ""; // "" clears it back to the default
+    backgroundTexture?: BackgroundTextureSlug | ""; // "" clears it
     logo?: string;
     whopId?: string;
     paymentMethods?: PaymentMethod[];

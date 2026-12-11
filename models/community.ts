@@ -25,6 +25,8 @@ export type Community = {
     theme?: CommunityTheme;
     /** The community page's own font style; unset means the default. */
     fontStyle?: FontStyleSlug;
+    /** The community page's own background texture; unset means none. */
+    backgroundTexture?: BackgroundTextureSlug;
     members?: CommunityMember[];
     newsletters?: CommunityNewsletter[];
     sampleMembers: SearchAccountDTO[]; // a sample top-N subset (ranked by follower count)
@@ -94,6 +96,11 @@ export const FONT_STYLE_SLUGS = [
 ] as const;
 
 export type FontStyleSlug = (typeof FONT_STYLE_SLUGS)[number];
+
+/** Background textures an organizer can lay over a community or event page (see the api's models.BackgroundTextures). */
+export const BACKGROUND_TEXTURE_SLUGS = ["grain", "dots", "grid", "lines", "glow"] as const;
+
+export type BackgroundTextureSlug = (typeof BACKGROUND_TEXTURE_SLUGS)[number];
 
 export type CommunityTheme = {
     id: number;
