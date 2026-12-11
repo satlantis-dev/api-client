@@ -1,6 +1,6 @@
 import type { Interest, Location, Note, Place } from "../sdk.ts";
 import type { AccountDTO, AccountMiniDTO, PublicAccount } from "./account.ts";
-import type { Community, CommunityTheme, FontStyleSlug } from "./community.ts";
+import type { BackgroundTextureSlug, Community, CommunityTheme, FontStyleSlug } from "./community.ts";
 import type { CalendarEventTag } from "./event.ts";
 import type { EventRegistrationAnswer } from "../api/secure/calendar.ts";
 
@@ -161,6 +161,8 @@ export type CalendarEvent = {
     theme?: CommunityTheme;
     /** The event's own font style; unset means it inherits its community's style. */
     fontStyle?: FontStyleSlug;
+    /** The event's own background texture; unset means it inherits its community's texture. */
+    backgroundTexture?: BackgroundTextureSlug;
     announcements: CalendarEventAnnouncement[];
     content: string;
     createdAt: string;
