@@ -27,6 +27,7 @@ import type {
     CommunityUserPermission,
     CommunityWalletInfo,
     CreateMembershipPaymentLinkResponse,
+    FontStyleSlug,
     UserCommunity,
     UserCommunityMembershipPaymentsResponse,
 } from "../models/community.ts";
@@ -1161,6 +1162,7 @@ export type CreateCommunityArgs = {
     socialLinks?: Record<string, unknown>;
     chatLinks?: Record<string, unknown>;
     themeId?: number;
+    fontStyle?: FontStyleSlug | ""; // "" clears it back to the default
     logo?: string;
     whopId?: string;
     paymentMethods?: PaymentMethod[];
@@ -1234,6 +1236,7 @@ export type UpdateCommunityArgs = {
     socialLinks?: Record<string, string>;
     chatLinks?: Record<string, string>;
     themeId?: number;
+    fontStyle?: FontStyleSlug | ""; // "" clears it back to the default
     logo?: string;
     whopId?: string;
     paymentMethods?: PaymentMethod[];

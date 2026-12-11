@@ -23,6 +23,8 @@ export type Community = {
     gallery?: CommunityGalleryImage[];
     calendars?: Calendar[];
     theme?: CommunityTheme;
+    /** The community page's own font style; unset means the default. */
+    fontStyle?: FontStyleSlug;
     members?: CommunityMember[];
     newsletters?: CommunityNewsletter[];
     sampleMembers: SearchAccountDTO[]; // a sample top-N subset (ranked by follower count)
@@ -77,6 +79,21 @@ export type CommunityRole = "owner" | "admin" | "member";
 export type UserCommunity = CommunityDTO & {
     role: CommunityRole;
 };
+
+/** Font styles an organizer can pick for a community or event page (see the api's models.FontStyles). */
+export const FONT_STYLE_SLUGS = [
+    "metro",
+    "grid",
+    "clean",
+    "studio",
+    "gazette",
+    "hearth",
+    "signal",
+    "terminal",
+    "sunny",
+] as const;
+
+export type FontStyleSlug = (typeof FONT_STYLE_SLUGS)[number];
 
 export type CommunityTheme = {
     id: number;

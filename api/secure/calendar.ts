@@ -21,6 +21,7 @@ import {
 import type { AnswerType } from "../events.ts";
 import type { AccountDTO, PublicAccount } from "../../models/account.ts";
 import type { CalendarEventType } from "../../models/calendar.ts";
+import type { FontStyleSlug } from "../../models/community.ts";
 import type { CalendarEventTag } from "../../models/event.ts";
 import { createSecureUrl } from "../../helpers/util.ts";
 import type { CalendarEventTicketOrderPayment } from "../../models/ticketing.ts";
@@ -820,6 +821,41 @@ export const setEventTheme =
         headers.set("Authorization", `Bearer ${jwtToken}`);
 
         const body = JSON.stringify({ themeId: args.themeId });
+
+        const response = await safeFetch(url, {
+            method: "PUT",
+            body,
+            headers,
+        });
+        if (response instanceof Error) {
+            return response;
+        }
+        const result = await handleResponse<{}>(response);
+        if (result instanceof Error) {
+            return result;
+        }
+        return;
+    };
+
+/**
+ * Sets the font style of an event's page. A null `fontStyle` clears it, so the event
+ * inherits its community's style (or the default).
+ */
+export const setEventFontStyle =
+    (urlArg: URL, getJwt: () => string) =>
+    async (args: { eventId: number; fontStyle: FontStyleSlug | null }): Promise<void | Error> => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/events/${args.eventId}/font-style`;
+
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+
+        const body = JSON.stringify({ fontStyle: args.fontStyle });
 
         const response = await safeFetch(url, {
             method: "PUT",

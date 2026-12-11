@@ -1,7 +1,7 @@
 import { type NostrEvent, NostrKind, prepareNostrEvent, type Tag } from "@blowater/nostr-sdk";
 import type { func_GetJwt, func_GetNostrSigner } from "@satlantis/api-client";
 import { OrderCurrency } from "../models/ticketing.ts";
-import type { CommunityTheme } from "../models/community.ts";
+import type { CommunityTheme, FontStyleSlug } from "../models/community.ts";
 import type { AddonOrder } from "../models/product.ts";
 import { copyURL, generateUUID, handleResponse } from "../helpers/_helper.ts";
 import { safeFetch } from "../helpers/safe-fetch.ts";
@@ -97,6 +97,8 @@ export interface EventDetails {
     /** The event's own page theme; unset means it inherits its community's theme. */
     themeId?: number;
     theme?: CommunityTheme;
+    /** The event's own font style; unset means it inherits its community's style. */
+    fontStyle?: FontStyleSlug;
     pubkey: string;
     sig: string;
     start: string;
