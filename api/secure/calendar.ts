@@ -1023,7 +1023,7 @@ async (args: {
     if (response instanceof Error) {
         return response;
     }
-    return handleResponse<CalendarEventNote>(response);
+    return handleResponse<CalendarEventAnnouncement>(response);
 };
 
 export const sendAnnouncementPreview = (urlArg: URL, getJwt: () => string) =>
@@ -1209,7 +1209,7 @@ async (args: {
     if (response instanceof Error) {
         return response;
     }
-    return handleResponse<CalendarEventNote>(response);
+    return handleResponse<CalendarEventAnnouncement>(response);
 };
 
 export const postCalendarEventNote =
