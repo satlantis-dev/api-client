@@ -178,6 +178,11 @@ export interface RefundEventAddonSalePayload {
     lightningAddress?: string;
 }
 
+/** POST /secure/rsvps/{id}/addons (event admins): add-ons given to the guest for free. */
+export interface AssignGuestAddonsPayload {
+    addonOrders: AddonOrder[];
+}
+
 /**
  * POST /secure/events/{id}/door/addon-orders (event staff): an add-on sale at the door, made for
  * the holder of the scanned ticket. Hidden add-ons can be sold.

@@ -327,6 +327,7 @@ import {
 } from "./api/secure/collections.ts";
 import { mapUserToDestination } from "./api/location.ts";
 import {
+    assignGuestAddons,
     createDoorAddonOrder,
     createDoorTicketOrder,
     createEventAddon,
@@ -734,6 +735,7 @@ export class Client {
     setEventAddonSaleFulfilled: ReturnType<typeof setEventAddonSaleFulfilled>;
     refundEventAddonSale: ReturnType<typeof refundEventAddonSale>;
     createDoorAddonOrder: ReturnType<typeof createDoorAddonOrder>;
+    assignGuestAddons: ReturnType<typeof assignGuestAddons>;
     createDoorTicketOrder: ReturnType<typeof createDoorTicketOrder>;
     createEventAddon: ReturnType<typeof createEventAddon>;
     updateEventAddon: ReturnType<typeof updateEventAddon>;
@@ -1537,6 +1539,7 @@ export class Client {
         this.setEventAddonSaleFulfilled = setEventAddonSaleFulfilled(rest_api_url, getJwt);
         this.refundEventAddonSale = refundEventAddonSale(rest_api_url, getJwt);
         this.createDoorAddonOrder = createDoorAddonOrder(rest_api_url, getJwt);
+        this.assignGuestAddons = assignGuestAddons(rest_api_url, getJwt);
         this.createDoorTicketOrder = createDoorTicketOrder(rest_api_url, getJwt);
         this.createEventAddon = createEventAddon(rest_api_url, getJwt);
         this.updateEventAddon = updateEventAddon(rest_api_url, getJwt);
