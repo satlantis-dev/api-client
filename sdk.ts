@@ -2856,6 +2856,8 @@ export class Client {
         /** The event's own Nostr calendar event; its address goes in the note's `a` tag. */
         calendarEvent: CalendarEventAddressFields;
         content: string;
+        /** Also publish the comment to Nostr (off by default). */
+        toNostr?: boolean;
     }) => {
         const jwtToken = this.getJwt();
         if (jwtToken == "") {
@@ -2879,6 +2881,7 @@ export class Client {
         const res = await this.postCalendarEventNote({
             calendarEventId: args.calendarEventId,
             event,
+            toNostr: args.toNostr ?? false,
         });
         if (res instanceof Error) {
             return res;

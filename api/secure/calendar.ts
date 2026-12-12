@@ -116,6 +116,8 @@ export interface PlaceCalendarEventDelete {
 export interface CalendarEventNotePost {
     event: NostrEvent;
     calendarEventId: number;
+    /** Also publish the comment to Nostr relays; the api refuses for members-only or unlisted events. */
+    toNostr?: boolean;
 }
 
 /**

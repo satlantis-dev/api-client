@@ -187,6 +187,8 @@ export interface EventDetails {
     // The caller has no ticket (accepted RSVP): calendarEventRsvps and knownAttendees
     // hold at most 6 attendees each; the counters are still complete.
     attendeesRestricted?: boolean;
+    /** Unlisted, or members-only in any calendar: its announcements, comments and replies never go to Nostr. */
+    isPrivate?: boolean;
     userRsvp?: {
         id: number;
         accountId: number;
