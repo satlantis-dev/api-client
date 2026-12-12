@@ -2,6 +2,8 @@ export enum PaymentMethod {
     LIGHTNING = "lightning",
     ONCHAIN = "onchain",
     STRIPE = "stripe",
+    // Card payment through PayWay (Cambodia); the api's services.PaymentMethodPayway.
+    PAYWAY = "payway",
     // Collected outside the platform; see OfflinePaymentMethod for how.
     OFFLINE = "offline",
 }
