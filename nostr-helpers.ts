@@ -122,6 +122,23 @@ export function nextCreatedAt(base: NostrEvent | undefined, nowSec: number) {
     return base ? Math.max(nowSec, base.created_at + 1) : nowSec;
 }
 
+/**
+ * A stored note's tags (the JSON the api keeps, e.g. `[["a","31923:..."],["e","..."]]`) as Nostr
+ * tags. Anything that isn't a list of string lists gives no tags.
+ */
+export function parseNoteTags(tags: string | null | undefined): [string, ...string[]][] {
+    if (!tags) return [];
+    try {
+        const parsed: unknown = JSON.parse(tags);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((tag): tag is [string, ...string[]] =>
+            Array.isArray(tag) && tag.length > 0 && tag.every((v) => typeof v === "string")
+        );
+    } catch {
+        return [];
+    }
+}
+
 /** The Nostr kind of a time-based calendar event (NIP-52). */
 const TIME_BASED_CALENDAR_EVENT_KIND = 31923;
 

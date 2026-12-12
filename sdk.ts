@@ -218,6 +218,7 @@ import {
     postEventDiscussionReaction,
     postPlaceCalendarEvent,
     putAnnouncementContent as putAnnouncementContent,
+    putEventDiscussionNote,
     putUpdateCalendarEvent,
     relistCalendarEvent,
     removeCalendarEventCohost,
@@ -258,6 +259,7 @@ import {
     getContactListsFromRelays,
     getFollowingPubkeys,
     getInterestsOf,
+    parseNoteTags,
     unfollowPubkeys,
     updateFollowings,
 } from "./nostr-helpers.ts";
@@ -662,6 +664,7 @@ export class Client {
     getAnnouncementDeliveries: ReturnType<typeof getAnnouncementDeliveries>;
     setAnnouncementDiscussion: ReturnType<typeof setAnnouncementDiscussion>;
     putAnnouncementContent: ReturnType<typeof putAnnouncementContent>;
+    putEventDiscussionNote: ReturnType<typeof putEventDiscussionNote>;
     republishAnnouncement: ReturnType<typeof republishAnnouncement>;
     postCalendarEventNote: ReturnType<typeof postCalendarEventNote>;
     postEventDiscussionReaction: ReturnType<typeof postEventDiscussionReaction>;
@@ -1436,6 +1439,7 @@ export class Client {
         this.getAnnouncementDeliveries = getAnnouncementDeliveries(rest_api_url, getJwt);
         this.setAnnouncementDiscussion = setAnnouncementDiscussion(rest_api_url, getJwt);
         this.putAnnouncementContent = putAnnouncementContent(rest_api_url, getJwt);
+        this.putEventDiscussionNote = putEventDiscussionNote(rest_api_url, getJwt);
         this.republishAnnouncement = republishAnnouncement(rest_api_url, getJwt);
         this.sendAnnouncementPreview = sendAnnouncementPreview(
             rest_api_url,
@@ -2988,6 +2992,31 @@ export class Client {
             return res;
         }
         return { putResult: res, event };
+    };
+
+    /**
+     * Edits the caller's own comment or reply in an event's discussion: signs the new text as a
+     * kind 1 note with the note's original tags (so it stays tied to the same event and thread)
+     * and replaces the note's text. Announcements are edited with `updateAnnouncementContent`.
+     */
+    editEventDiscussionNote = async (args: {
+        eventId: number;
+        note: { id: number; tags?: string | null };
+        content: string;
+    }) => {
+        const signer = await this.getNostrSigner();
+        if (signer instanceof Error) {
+            return signer;
+        }
+        const event = await prepareNostrEvent(signer, {
+            kind: NostrKind.TEXT_NOTE,
+            content: args.content,
+            tags: parseNoteTags(args.note.tags),
+        });
+        if (event instanceof Error) {
+            return event;
+        }
+        return this.putEventDiscussionNote({ eventId: args.eventId, noteId: args.note.id, event });
     };
 
     deleteCalendarEvent = async (args: {
