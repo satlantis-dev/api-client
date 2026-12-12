@@ -160,6 +160,8 @@ export interface EventAddonSale {
     fulfilledQuantity: number;
     /** Units in refunds that haven't failed */
     refundedQuantity: number;
+    /** Units cancelled by the organizer without a refund (counted in refundedQuantity too) */
+    cancelledQuantity: number;
     /** Sats for BTC, minor units for fiat */
     priceEach: number;
     currency: `${OrderCurrency}`;
@@ -176,6 +178,11 @@ export interface RefundEventAddonSalePayload {
     reason?: string;
     /** Pay the refund to this address instead of the buyer's Satlantis wallet */
     lightningAddress?: string;
+}
+
+/** POST /secure/rsvps/{id}/addons (event admins): add-ons given to the guest for free. */
+export interface AssignGuestAddonsPayload {
+    addonOrders: AddonOrder[];
 }
 
 /**

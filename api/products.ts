@@ -4,6 +4,7 @@ import { safeFetch } from "../helpers/safe-fetch.ts";
 import type { EventTicketPurchaseResponse } from "./events.ts";
 import type { RefundOrderResponse } from "../models/order.ts";
 import type {
+    AssignGuestAddonsPayload,
     CalendarEventAddonResponse,
     CreateEventAddonPayload,
     CreateProductPayload,
@@ -153,10 +154,15 @@ export const getEventAddonSales = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
     eventId: number,
     ticketCode?: string,
+    /** Only this guest's add-on lines */
+    accountId?: number,
 ): Promise<EventAddonSale[] | Error> => {
     const url = copyURL(urlArg);
     if (ticketCode) {
         url.searchParams.set("ticketCode", ticketCode);
+    }
+    if (accountId !== undefined) {
+        url.searchParams.set("accountId", String(accountId));
     }
     return request<EventAddonSale[]>(url, getJwt, "GET", `/secure/events/${eventId}/addon-sales`);
 };
@@ -175,6 +181,22 @@ async (
  * Set how many units of an add-on line were handed over (event staff). At most the units not
  * refunded; a lower count undoes a hand-over.
  */
+/**
+ * Cancel the units of an add-on line that are neither handed over nor refunded (event admins),
+ * without refunding money. They go back into stock.
+ */
+export const cancelEventAddonSale = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    orderItemId: number,
+): Promise<EventAddonSale | Error> =>
+    request<EventAddonSale>(
+        urlArg,
+        getJwt,
+        "POST",
+        `/secure/events/${eventId}/addon-sales/${orderItemId}/cancel`,
+    );
+
 export const setEventAddonSaleFulfilled = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
     eventId: number,
@@ -245,3 +267,15 @@ async (
         `/secure/events/${eventId}/door/orders`,
         payload,
     );
+
+/**
+ * Give the guest of an RSVP add-ons for free (event admins), as `addTicketToRsvp` gives tickets:
+ * hidden add-ons included, within stock and per-ticket limits. The guest needs a ticket for the
+ * event. The order is returned paid; its add-ons are handed over later.
+ */
+export const assignGuestAddons = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    rsvpId: number,
+    payload: AssignGuestAddonsPayload,
+): Promise<EventTicketPurchaseResponse | Error> =>
+    request<EventTicketPurchaseResponse>(urlArg, getJwt, "POST", `/secure/rsvps/${rsvpId}/addons`, payload);
