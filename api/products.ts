@@ -181,6 +181,22 @@ async (
  * Set how many units of an add-on line were handed over (event staff). At most the units not
  * refunded; a lower count undoes a hand-over.
  */
+/**
+ * Cancel the units of an add-on line that are neither handed over nor refunded (event admins),
+ * without refunding money. They go back into stock.
+ */
+export const cancelEventAddonSale = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    orderItemId: number,
+): Promise<EventAddonSale | Error> =>
+    request<EventAddonSale>(
+        urlArg,
+        getJwt,
+        "POST",
+        `/secure/events/${eventId}/addon-sales/${orderItemId}/cancel`,
+    );
+
 export const setEventAddonSaleFulfilled = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
     eventId: number,

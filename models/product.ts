@@ -160,6 +160,8 @@ export interface EventAddonSale {
     fulfilledQuantity: number;
     /** Units in refunds that haven't failed */
     refundedQuantity: number;
+    /** Units cancelled by the organizer without a refund (counted in refundedQuantity too) */
+    cancelledQuantity: number;
     /** Sats for BTC, minor units for fiat */
     priceEach: number;
     currency: `${OrderCurrency}`;
