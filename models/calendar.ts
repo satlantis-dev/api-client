@@ -76,6 +76,8 @@ export interface CalendarEventNote {
     calendarEventId: number;
     noteId: number;
     note: Note;
+    /** Whether the comment was published to Nostr (never for private events). */
+    toNostr?: boolean;
 }
 
 /** One emoji's reactions on a note in an event's discussion (a "+" like counts as ❤️). */
