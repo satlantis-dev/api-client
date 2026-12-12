@@ -162,6 +162,8 @@ export interface EventAddonSale {
     refundedQuantity: number;
     /** Units cancelled by the organizer without a refund (counted in refundedQuantity too) */
     cancelledQuantity: number;
+    /** The order's payment: lightning, onchain, stripe or offline; "" when there is none (free) */
+    paymentMethod: string;
     /** Sats for BTC, minor units for fiat */
     priceEach: number;
     currency: `${OrderCurrency}`;
