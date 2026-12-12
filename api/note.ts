@@ -54,6 +54,8 @@ export type Note = {
     readonly repostedNoteId: number;
     readonly repostedNote: Note;
     readonly createdOnSatlantis: boolean;
+    /** When the author last edited the text (event comments, replies, sent announcements); null if never. */
+    readonly editedAt?: string | null;
 };
 
 export interface FeedNote extends Note {

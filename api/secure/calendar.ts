@@ -19,6 +19,7 @@ import {
     type SearchAccountDTO,
 } from "../../sdk.ts";
 import type { AnswerType } from "../events.ts";
+import type { Note } from "../note.ts";
 import type { AccountDTO, PublicAccount } from "../../models/account.ts";
 import type { CalendarEventType } from "../../models/calendar.ts";
 import type { BackgroundTextureSlug, FontStyleSlug } from "../../models/community.ts";
@@ -1176,7 +1177,37 @@ async (args: {
     if (response instanceof Error) {
         return response;
     }
-    return handleResponse<CalendarEventNote>(response);
+    return handleResponse<CalendarEventAnnouncement>(response);
+};
+
+/**
+ * Replaces the text of the caller's own comment or reply in an event's discussion with a newly
+ * signed note. The note keeps its ID, reactions and replies, and gets `editedAt`. Not published
+ * to Nostr. `noteId` is the note's own ID (as in the discussion reactions).
+ */
+export const putEventDiscussionNote = (urlArg: URL, getJwt: () => string) =>
+async (args: {
+    eventId: number;
+    noteId: number;
+    event: NostrEvent;
+}) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.eventId}/discussion/notes/${args.noteId}`;
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+    const response = await safeFetch(url, {
+        method: "PUT",
+        body: JSON.stringify({ event: args.event }),
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<Note>(response);
 };
 
 export const republishAnnouncement = (urlArg: URL, getJwt: () => string) =>
