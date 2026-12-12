@@ -193,4 +193,43 @@ export interface DoorAddonOrderPayload {
     paymentMethod?: "lightning" | "onchain" | "offline";
     /** How an offline sale was paid; defaults to cash */
     offlinePaymentMethod?: `${OfflinePaymentMethod}`;
+    /**
+     * Leave the add-ons to hand over at check-in or by staff (a sale made ahead of the event);
+     * by default they're marked handed over once the order is paid
+     */
+    handOverLater?: boolean;
 }
+
+/**
+ * POST /secure/events/{id}/door/orders (event staff, "Sell Tickets"): tickets, with add-ons or not,
+ * sold to a guest. The order is the guest's: one on the event's guest list (`accountId`) or a new
+ * one (`email` and `name`). They're let in without approval, the waitlist or registration questions.
+ */
+export type DoorTicketOrderPayload =
+    & ({ accountId: number; email?: never; name?: never; phone?: never } | {
+        accountId?: never;
+        /** Refused with 409 when this email is already on the guest list: sell to that guest instead */
+        email: string;
+        name: string;
+        phone?: string;
+    })
+    & {
+        ticketTypeOrders: Array<{
+            ticketTypeId: number;
+            quantity: number;
+            /** One the ticket type sells (e.g. "BTC"); omit for its default */
+            paymentCurrency?: `${OrderCurrency}`;
+            /** For "pay what you want" ticket types, per unit, in the ticket's pricing currency */
+            payWhatYouWantAmount?: number;
+        }>;
+        /** Hidden add-ons can be sold too; they're handed over later, at check-in or by staff */
+        addonOrders?: AddonOrder[];
+        couponCode?: string;
+        /**
+         * "offline": recorded paid at once (no platform fee). Otherwise paid like a checkout on the
+         * staff device: "lightning" (default) or "onchain" for BTC, card for fiat.
+         */
+        paymentMethod?: "lightning" | "onchain" | "offline";
+        /** How an offline sale was paid; defaults to cash */
+        offlinePaymentMethod?: `${OfflinePaymentMethod}`;
+    };

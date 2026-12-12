@@ -8,6 +8,7 @@ import type {
     CreateEventAddonPayload,
     CreateProductPayload,
     DoorAddonOrderPayload,
+    DoorTicketOrderPayload,
     EventAddonSale,
     Product,
     RefundEventAddonSalePayload,
@@ -222,5 +223,25 @@ async (
         getJwt,
         "POST",
         `/secure/events/${eventId}/door/addon-orders`,
+        payload,
+    );
+
+/**
+ * Sell tickets, with add-ons or not, to a guest (event staff, "Sell Tickets"): the order is the
+ * guest's, not the staff member's. An offline or free sale is returned paid; otherwise the response
+ * carries the Lightning invoice or Stripe details to pay on the staff device (poll its status with
+ * `paymentId`). 409 when a new guest's email is already on the guest list, or the guest already has
+ * a ticket on an event that allows one.
+ */
+export const createDoorTicketOrder = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    eventId: number,
+    payload: DoorTicketOrderPayload,
+): Promise<EventTicketPurchaseResponse | Error> =>
+    request<EventTicketPurchaseResponse>(
+        urlArg,
+        getJwt,
+        "POST",
+        `/secure/events/${eventId}/door/orders`,
         payload,
     );
