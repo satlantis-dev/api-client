@@ -251,6 +251,8 @@ import {
     updateEventInCalendar,
 } from "./api/secure/calendar.ts";
 import {
+    type CalendarEventAddressFields,
+    calendarEventAddressTags,
     type FollowingChanges,
     followPubkeys,
     getContactListsFromRelays,
@@ -2847,7 +2849,8 @@ export class Client {
 
     createCalendarEventNote = async (args: {
         calendarEventId: number;
-        calendarEventATag: string;
+        /** The event's own Nostr calendar event; its address goes in the note's `a` tag. */
+        calendarEvent: CalendarEventAddressFields;
         content: string;
     }) => {
         const jwtToken = this.getJwt();
@@ -2863,7 +2866,7 @@ export class Client {
         const event = await prepareNostrEvent(signer, {
             kind: NostrKind.TEXT_NOTE,
             content: args.content,
-            tags: [["a", args.calendarEventATag]],
+            tags: calendarEventAddressTags(args.calendarEvent),
         });
         if (event instanceof Error) {
             return event;
@@ -2908,10 +2911,8 @@ export class Client {
     };
 
     createCalendarEventAnnouncementV2 = async (args: {
-        event: {
-            id: number;
-            atag: string;
-        };
+        /** The event; its own Nostr address goes in the note's `a` tag. */
+        event: { id: number } & CalendarEventAddressFields;
         subject: string;
         body: string;
         toEmail: boolean;
@@ -2932,7 +2933,7 @@ export class Client {
         const event = await prepareNostrEvent(signer, {
             kind: NostrKind.TEXT_NOTE,
             content: args.body,
-            tags: [["a", args.event.atag]],
+            tags: calendarEventAddressTags(args.event),
         });
         if (event instanceof Error) {
             return event;
@@ -2954,10 +2955,8 @@ export class Client {
     };
 
     updateAnnouncementContent = async (args: {
-        event: {
-            id: number;
-            atag: string;
-        };
+        /** The event; its own Nostr address goes in the note's `a` tag. */
+        event: { id: number } & CalendarEventAddressFields;
         announcementId: number;
         content: string;
     }) => {
@@ -2974,7 +2973,7 @@ export class Client {
         const event = await prepareNostrEvent(signer, {
             kind: NostrKind.TEXT_NOTE,
             content: args.content,
-            tags: [["a", args.event.atag]],
+            tags: calendarEventAddressTags(args.event),
         });
         if (event instanceof Error) {
             return event;

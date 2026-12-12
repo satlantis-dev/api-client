@@ -122,6 +122,32 @@ export function nextCreatedAt(base: NostrEvent | undefined, nowSec: number) {
     return base ? Math.max(nowSec, base.created_at + 1) : nowSec;
 }
 
+/** The Nostr kind of a time-based calendar event (NIP-52). */
+const TIME_BASED_CALENDAR_EVENT_KIND = 31923;
+
+/** The fields of an event's own Nostr calendar event that make up its address. */
+export type CalendarEventAddressFields = {
+    kind?: number | null;
+    pubkey?: string | null;
+    dtag?: string | null;
+};
+
+/**
+ * The tags that point a note (a discussion post or an announcement) at its calendar event:
+ * `["a", "<kind>:<host pubkey>:<d tag>"]`, the event's own address (NIP-01, NIP-52).
+ *
+ * Not the event's stored `atag`: that is the `a` tag inside the event's note, which points at its
+ * place (`37515:...`), and most events have none. An event without a pubkey or d tag has no
+ * address, so the note gets no tag rather than an empty one.
+ */
+export function calendarEventAddressTags(event: CalendarEventAddressFields): [string, string][] {
+    const pubkey = event.pubkey?.trim();
+    const dtag = event.dtag?.trim();
+    if (!pubkey || !dtag) return [];
+    const kind = event.kind || TIME_BASED_CALENDAR_EVENT_KIND;
+    return [["a", `${kind}:${pubkey}:${dtag}`]];
+}
+
 /**
  * Contact list copies for `author` from the fallback relays, the bootstrap relays, and the relays
  * in the author's NIP-65 list. The fallback and bootstrap relays are asked for the contact list
