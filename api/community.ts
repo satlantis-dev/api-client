@@ -29,6 +29,7 @@ import type {
     CommunityWalletInfo,
     CreateMembershipPaymentLinkResponse,
     FontStyleSlug,
+    NewsletterRecipientDelivery,
     UserCommunity,
     UserCommunityMembershipPaymentsResponse,
 } from "../models/community.ts";
@@ -910,6 +911,38 @@ async (args: GetCommunityNewsletterArgs) => {
         return response;
     }
     return handleResponse<CommunityNewsletter>(response);
+};
+
+export type GetCommunityNewsletterDeliveriesArgs = {
+    communityId: number;
+    newsletterId: number;
+};
+
+// getCommunityNewsletterDeliveries lists the members a newsletter was emailed
+// to, with email delivery/open status. Community admins only.
+export const getCommunityNewsletterDeliveries = (
+    urlArg: URL,
+    getJwt: func_GetJwt,
+) =>
+async (args: GetCommunityNewsletterDeliveriesArgs) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/communities/${args.communityId}/newsletters/${args.newsletterId}/deliveries`;
+
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+
+    const response = await safeFetch(url, {
+        method: "GET",
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<NewsletterRecipientDelivery[]>(response);
 };
 
 export type GetCommunityNewslettersArgs = {

@@ -519,6 +519,7 @@ import {
     getCommunityMemberTransactions,
     getCommunityNewsletter,
     getCommunityNewsletterAudienceSize,
+    getCommunityNewsletterDeliveries,
     getCommunityNewsletters,
     getCommunityUserPermission,
     getCommunityWallet,
@@ -1243,6 +1244,7 @@ export class Client {
         typeof deleteCommunityNewsletter
     >;
     getCommunityNewsletter: ReturnType<typeof getCommunityNewsletter>;
+    getCommunityNewsletterDeliveries: ReturnType<typeof getCommunityNewsletterDeliveries>;
     getCommunityNewsletters: ReturnType<
         typeof getCommunityNewsletters
     >;
@@ -2166,6 +2168,10 @@ export class Client {
             getJwt,
         );
         this.getCommunityNewsletter = getCommunityNewsletter(
+            rest_api_url,
+            getJwt,
+        );
+        this.getCommunityNewsletterDeliveries = getCommunityNewsletterDeliveries(
             rest_api_url,
             getJwt,
         );
