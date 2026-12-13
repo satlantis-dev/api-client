@@ -384,6 +384,8 @@ export interface GetEventRsvpsArgs {
     account_id?: number;
     /** Multiple values are serialized as CSV — the backend splits on comma. */
     ticket_type_id?: string | string[];
+    /** Only guests who bought one of these add-ons. Multiple values are serialized as CSV. */
+    addon_id?: string | string[];
     options?: {
         signal: AbortSignal;
     };
