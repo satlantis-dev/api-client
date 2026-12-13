@@ -3496,10 +3496,16 @@ export class Client {
         this.me.metaData = metaData;
         options?.onStage?.("saving");
         {
+            // The api clears picture and about when they arrive empty, so they go only when the user
+            // changed them: a stale or partial profile in the caller must not wipe the stored values.
+            const body: Record<string, unknown> = { ...metaData };
+            for (const key of CLEARABLE_PROFILE_KEYS) {
+                if (!(key in changed)) delete body[key];
+            }
             const res = await this.updateAccount({
                 npub: signer.publicKey.bech32(),
                 data: {
-                    ...metaData,
+                    ...(body as Kind0MetaData),
                     event: kind0,
                 },
             });
@@ -4460,6 +4466,8 @@ const PROFILE_SOURCE_RELAYS = ["wss://relay.primal.net", "wss://purplepag.es", "
 const PROFILE_SOURCE_TIMEOUT_MS = 3000;
 
 // Kind 0 name fields; updateMyProfile maps them from Satlantis' username/display name itself.
+// Fields the api clears when sent empty.
+const CLEARABLE_PROFILE_KEYS = ["picture", "about"] as const;
 const KIND0_NAME_KEYS = new Set(["name", "display_name", "username", "displayName"]);
 
 const isEmptyProfileValue = (value: unknown) => value === undefined || value === null || value === "";
