@@ -19,6 +19,8 @@ export type Community = {
     faq?: CommunityFAQ[];
     socialLinks: Record<string, unknown>;
     chatLinks?: Record<string, unknown>; // shown in the member view, not returned in the public view
+    registrationQuestions?: Record<string, unknown> | null; // default for tiers without their own
+    externalStep?: CommunityTierExternalStep | null; // default for tiers without their own
     memberCount?: number;
     tiers?: CommunityMembershipTier[];
     gallery?: CommunityGalleryImage[];
@@ -124,6 +126,13 @@ export interface CommunityGalleryImage {
     createdAt: string;
 }
 
+// An extra step outside Satlantis (e.g. booking a call) applicants confirm with a checkbox.
+export type CommunityTierExternalStep = {
+    title: string;
+    instructions: string;
+    url: string;
+};
+
 export interface CommunityMembershipTier {
     id: number;
     communityId: number;
@@ -134,6 +143,7 @@ export interface CommunityMembershipTier {
     buttonText?: string;
     memberGreeting?: string; // admins only; overrides the community member greeting (blurb) for this tier's members
     chatLinks?: Record<string, string>; // admins only; overrides the community chat links for this tier's members
+    externalStep?: CommunityTierExternalStep | null; // with registrationQuestions, overrides the community's defaults (admins see the raw values)
     registrationQuestions?: Record<string, unknown>;
     isGated: boolean;
     isPaid: boolean;
@@ -334,6 +344,7 @@ export type CommunityMembershipRequest = {
     status: CommunityMembershipRequestStatus;
     registrationAnswers?: Record<string, unknown> | null;
     termsAcceptedAt?: string | null; // when the requester accepted the community's terms and conditions
+    externalStepConfirmedAt?: string | null; // when the requester confirmed the tier's external step (self-declared)
     reviewedByAccountId?: number | null;
     reviewedByAccount?: AccountDTO | null;
     reviewNotes?: string | null;
