@@ -2459,6 +2459,9 @@ export interface EventPayment {
     currency: string;
     /** Refunds only, same unit as `amount`. */
     fee: number;
+    /** Set when a sats row was for fiat-priced tickets: the amount in `fiatCurrency` (minor units) at the rate the order was paid at. */
+    fiatAmount?: number;
+    fiatCurrency?: string;
     status: string;
     timestamp: string;
     buyer: {
