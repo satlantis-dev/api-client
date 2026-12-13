@@ -1,5 +1,6 @@
 import type { AccountDTO, AccountMiniDTO, SearchAccountDTO } from "@satlantis/api-client";
-import type { Calendar } from "./calendar.ts";
+import type { PublicAccount } from "./account.ts";
+import type { AnnouncementDeliveryStatus, Calendar } from "./calendar.ts";
 import type { OfflinePaymentMethod, PaymentMethod, PaymentStatus, RefundStatus } from "./order.ts";
 import type { OrderCurrency } from "./ticketing.ts";
 
@@ -171,6 +172,21 @@ export type CommunityNewsletter = {
     createdAt: string;
     updatedAt: string;
 };
+
+// How a newsletter reached one member by email (GET .../newsletters/{id}/deliveries, community admins only).
+export interface NewsletterRecipientDelivery {
+    account: PublicAccount;
+    // Address the email went to.
+    email?: string;
+    // Same statuses as an announcement email.
+    status: AnnouncementDeliveryStatus;
+    statusReason?: string;
+    sentAt: string;
+    // When the receiving server accepted the email.
+    deliveredAt?: string;
+    // First open (needs the recipient's mail app to load images).
+    openedAt?: string;
+}
 
 // How far a community_members row has ever progressed toward membership. The
 // backend only ever raises this value (a former member stays MEMBER, a rejected
