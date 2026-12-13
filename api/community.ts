@@ -29,6 +29,7 @@ import type {
     CommunityWalletInfo,
     CreateMembershipPaymentLinkResponse,
     FontStyleSlug,
+    NewsletterAudienceReach,
     NewsletterRecipientDelivery,
     UserCommunity,
     UserCommunityMembershipPaymentsResponse,
@@ -945,6 +946,38 @@ async (args: GetCommunityNewsletterDeliveriesArgs) => {
     return handleResponse<NewsletterRecipientDelivery[]>(response);
 };
 
+export type GetCommunityNewsletterAudienceReachArgs = {
+    communityId: number;
+    newsletterId: number;
+};
+
+// getCommunityNewsletterAudienceReach says, for each audience segment, how many
+// members were already sent a newsletter. Community admins only.
+export const getCommunityNewsletterAudienceReach = (
+    urlArg: URL,
+    getJwt: func_GetJwt,
+) =>
+async (args: GetCommunityNewsletterAudienceReachArgs) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/communities/${args.communityId}/newsletters/${args.newsletterId}/audience-reach`;
+
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+
+    const response = await safeFetch(url, {
+        method: "GET",
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<NewsletterAudienceReach>(response);
+};
+
 export type GetCommunityNewslettersArgs = {
     communityId: number;
 };
@@ -1079,6 +1112,11 @@ export type GetCommunityNewsletterAudienceSizeArgs = {
      * member audience. Mirrors the send field, so the count matches what is sent.
      */
     includeAdmins?: boolean;
+    /**
+     * Only count the members this newsletter has not been sent to yet: who
+     * sending it again reaches.
+     */
+    newsletterId?: number;
 };
 
 export const getCommunityNewsletterAudienceSize = (
@@ -1099,6 +1137,9 @@ async (args: GetCommunityNewsletterAudienceSizeArgs) => {
     // indistinguishable from an absent one — left off the URL rather than "false".
     if (args.includeAdmins) {
         url.searchParams.set("includeAdmins", "true");
+    }
+    if (args.newsletterId) {
+        url.searchParams.set("newsletterId", String(args.newsletterId));
     }
 
     const headers = new Headers();

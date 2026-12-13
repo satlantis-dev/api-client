@@ -173,6 +173,22 @@ export type CommunityNewsletter = {
     updatedAt: string;
 };
 
+// How many of an audience segment a newsletter was already sent to.
+export interface NewsletterAudienceSegmentReach {
+    // Membership tier; 0 = prospects (members with no tier). Unused for admins.
+    tierId: number;
+    // Members of the segment who can get a newsletter.
+    total: number;
+    // Of them, already sent this newsletter (they are skipped when it is sent again).
+    sent: number;
+}
+
+// GET .../newsletters/{id}/audience-reach, community admins only.
+export interface NewsletterAudienceReach {
+    segments: NewsletterAudienceSegmentReach[];
+    admins: NewsletterAudienceSegmentReach;
+}
+
 // How a newsletter reached one member by email (GET .../newsletters/{id}/deliveries, community admins only).
 export interface NewsletterRecipientDelivery {
     account: PublicAccount;
