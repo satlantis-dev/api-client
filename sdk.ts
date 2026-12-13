@@ -559,6 +559,7 @@ import {
     renewPastDueMembershipSubscription,
     searchCommunities,
     sendCommunityNewsletter,
+    setCommunityNewsletterMemberView,
     startMembershipSubscriptionCardSetup,
     startMembershipSubscriptionLightningInvoice,
     startMembershipSubscriptionOfflinePayment,
@@ -1247,6 +1248,7 @@ export class Client {
     getCommunityNewsletter: ReturnType<typeof getCommunityNewsletter>;
     getCommunityNewsletterDeliveries: ReturnType<typeof getCommunityNewsletterDeliveries>;
     getCommunityNewsletterAudienceReach: ReturnType<typeof getCommunityNewsletterAudienceReach>;
+    setCommunityNewsletterMemberView: ReturnType<typeof setCommunityNewsletterMemberView>;
     getCommunityNewsletters: ReturnType<
         typeof getCommunityNewsletters
     >;
@@ -2178,6 +2180,10 @@ export class Client {
             getJwt,
         );
         this.getCommunityNewsletterAudienceReach = getCommunityNewsletterAudienceReach(
+            rest_api_url,
+            getJwt,
+        );
+        this.setCommunityNewsletterMemberView = setCommunityNewsletterMemberView(
             rest_api_url,
             getJwt,
         );

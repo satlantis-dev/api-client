@@ -167,6 +167,8 @@ export type CommunityNewsletter = {
     contentHtml?: string;
     subject: string;
     status: NewsletterStatus;
+    // Listed on the community page for members of the tiers it was sent to (false = hidden there).
+    toMemberView: boolean;
     scheduledFor?: string;
     sentAt?: string;
     createdAt: string;

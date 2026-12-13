@@ -978,6 +978,42 @@ async (args: GetCommunityNewsletterAudienceReachArgs) => {
     return handleResponse<NewsletterAudienceReach>(response);
 };
 
+export type SetCommunityNewsletterMemberViewArgs = {
+    communityId: number;
+    newsletterId: number;
+    toMemberView: boolean;
+};
+
+// setCommunityNewsletterMemberView lists a published newsletter on the
+// community page for members, or hides it there, without sending it again.
+// Community admins only.
+export const setCommunityNewsletterMemberView = (
+    urlArg: URL,
+    getJwt: func_GetJwt,
+) =>
+async (args: SetCommunityNewsletterMemberViewArgs) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/communities/${args.communityId}/newsletters/${args.newsletterId}/member-view`;
+
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+    headers.set("Content-Type", "application/json");
+
+    const response = await safeFetch(url, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ toMemberView: args.toMemberView }),
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<CommunityNewsletter>(response);
+};
+
 export type GetCommunityNewslettersArgs = {
     communityId: number;
 };
@@ -1057,6 +1093,11 @@ export type SendCommunityNewsletterArgs = {
      * only", since an absent `audience` still means every tiered member.
      */
     includeAdmins?: boolean;
+    /**
+     * List the newsletter on the community page for members of the tiers it was
+     * sent to. Omitted keeps the current setting (shown for a new newsletter).
+     */
+    toMemberView?: boolean;
 };
 
 export const sendCommunityNewsletter = (
@@ -1078,11 +1119,15 @@ async (args: SendCommunityNewsletterArgs) => {
     // all and the server reads that as "every tiered member, no admins". Each
     // field is omitted independently so neither implies the other.
     let body: string | undefined;
-    if (args.audience !== undefined || args.includeAdmins !== undefined) {
+    if (
+        args.audience !== undefined || args.includeAdmins !== undefined ||
+        args.toMemberView !== undefined
+    ) {
         headers.set("Content-Type", "application/json");
         body = JSON.stringify({
             ...(args.audience !== undefined ? { audience: args.audience } : {}),
             ...(args.includeAdmins !== undefined ? { includeAdmins: args.includeAdmins } : {}),
+            ...(args.toMemberView !== undefined ? { toMemberView: args.toMemberView } : {}),
         });
     }
 
