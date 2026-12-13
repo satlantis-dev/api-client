@@ -23,6 +23,7 @@ import type {
     CommunityMembershipSubscriptionChange,
     CommunityMembershipSubscriptionDetail,
     CommunityMembershipTier,
+    CommunityTierExternalStep,
     CommunityMemberTimelineEntry,
     CommunityNewsletter,
     CommunityUserPermission,
@@ -1362,6 +1363,9 @@ export type UpdateCommunityArgs = {
     logo?: string;
     whopId?: string;
     paymentMethods?: PaymentMethod[];
+    // Default registration for every tier without its own; `{ questions: [] }` clears the questions.
+    registrationQuestions?: Record<string, unknown>;
+    externalStep?: CommunityTierExternalStep; // empty title, instructions and url remove it
 };
 
 export const updateCommunity = (
@@ -1435,6 +1439,9 @@ export type MembershipTierPayload = {
     buttonText?: string;
     memberGreeting?: string; // empty string clears it (falls back to the community greeting)
     chatLinks?: Record<string, string>; // replaces the whole map; an empty map clears it (falls back to the community chat links)
+    externalStep?: CommunityTierExternalStep; // empty title, instructions and url remove it
+    // Together with externalStep, overrides the community's registration defaults. An empty
+    // `{ questions: [] }` with a blank externalStep removes the override.
     registrationQuestions?: Record<string, unknown>;
     isGated?: boolean;
     isPaid?: boolean;
@@ -1555,6 +1562,8 @@ export type SubmitCommunityMembershipRequestArgs = {
     // Accepts the community's terms and conditions; required when the community has them
     // and the account isn't on a tier yet.
     acceptTerms?: boolean;
+    // Confirms the tier's external step; required when the requested tier has one.
+    confirmExternalStep?: boolean;
 };
 
 export type MembershipCardSetup = {
@@ -1598,6 +1607,7 @@ async (args: SubmitCommunityMembershipRequestArgs) => {
             period: args.period,
             paymentMethod: args.paymentMethod,
             acceptTerms: args.acceptTerms,
+            confirmExternalStep: args.confirmExternalStep,
         }),
     });
     if (response instanceof Error) {
