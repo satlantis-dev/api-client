@@ -1564,6 +1564,8 @@ export type SubmitCommunityMembershipRequestArgs = {
     acceptTerms?: boolean;
     // Confirms the tier's external step; required when the requested tier has one.
     confirmExternalStep?: boolean;
+    // Coupon to apply to a paid tier's first charge; preview it with previewCommunityCoupon.
+    couponCode?: string;
 };
 
 export type MembershipCardSetup = {
@@ -1608,6 +1610,7 @@ async (args: SubmitCommunityMembershipRequestArgs) => {
             paymentMethod: args.paymentMethod,
             acceptTerms: args.acceptTerms,
             confirmExternalStep: args.confirmExternalStep,
+            couponCode: args.couponCode,
         }),
     });
     if (response instanceof Error) {
