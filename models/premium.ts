@@ -44,6 +44,8 @@ export type PlanLimits = {
     readonly ticketEmbed: boolean;
     /** Events of the account's communities show the community's own top bar (Pro). */
     readonly communityBrandedEvents: boolean;
+    /** "Get Started" button opening the membership checkout on another site (Pro). */
+    readonly membershipEmbed: boolean;
     readonly mcpAccess: boolean;
 };
 
