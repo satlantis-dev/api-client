@@ -544,7 +544,7 @@ Deno.test("submitAmbassadorApplication", async (t) => {
         assertEquals(
             text,
             `#Ambassador Application
-Place: Funchal
+Place: ${place.name}
 
 I am a pro New Yorker
 
@@ -580,7 +580,7 @@ Contact: Nostr Only
         assertEquals(
             text,
             `#Ambassador Application
-Place: Funchal
+Place: ${place.name}
 
 I am a pro New Yorker
 
