@@ -2443,6 +2443,181 @@ async (
     return handleResponse<EventFinancialsSummaryResponse>(response);
 };
 
+// ---- Event analytics (GET /secure/events/{id}/analytics) ----
+// Amounts are integers in minor units of their currency (BTC → sats, PYG → whole
+// units). Percent fields are 0–100, or null when the denominator is 0. Times are
+// RFC3339 UTC; day and hour buckets are labelled in the event timezone.
+
+/** "full" for a Growth/Pro event owner's event (or a platform admin); "basic" otherwise. */
+export type EventAnalyticsAccess = "basic" | "full";
+
+/** Ticket counts per category. Every ticket has exactly one category. */
+export interface EventAnalyticsCategories {
+    paid: number;
+    paidDiscounted: number;
+    freeRegistration: number;
+    freeViaCode: number;
+    complimentary: number;
+}
+
+export interface EventAnalyticsOverview {
+    /** Active, used, cancelled and refunded tickets (reissued excluded) */
+    ticketsIssued: number;
+    /** Active and used tickets */
+    validTickets: number;
+    cancelledTickets: number;
+    refundedTickets: number;
+    /** Tickets with status used */
+    checkedIn: number;
+    /** checkedIn / validTickets */
+    attendanceRate: number | null;
+    /** null until the event has ended */
+    noShowRate: number | null;
+    /** Valid tickets only; sums to validTickets */
+    categories: EventAnalyticsCategories;
+    checkedInByCategory: EventAnalyticsCategories;
+}
+
+export interface EventAnalyticsAmount {
+    amount: number;
+    currency: string;
+}
+
+/** Money for one charge currency. Never summed across currencies. */
+export interface EventAnalyticsMoney {
+    currency: string;
+    /** Undiscounted price of the paid tickets */
+    faceValue: number;
+    discounts: number;
+    /** Sum of price_each of ticket lines on paid/refunded orders */
+    grossTicketRevenue: number;
+    /** Order-level, add-ons included */
+    paymentsReceivedOnline: number;
+    paymentsReceivedOffline: number;
+    /** Add-on part of the payments received */
+    addonRevenue: number;
+    refunded: number;
+    /** online + offline − refunded */
+    netCollected: number;
+    paidOrders: number;
+    paidTickets: number;
+    /** grossTicketRevenue / paidTickets, null if no paid tickets */
+    averagePaidTicket: number | null;
+    /** BTC row only: fiat equivalent of sats-paid tickets priced in fiat */
+    approxFiat: EventAnalyticsAmount | null;
+}
+
+export interface EventAnalyticsTicketTypeRevenue {
+    currency: string;
+    grossTicketRevenue: number;
+    discounts: number;
+}
+
+export interface EventAnalyticsTicketType {
+    ticketTypeId: number;
+    name: string;
+    hidden: boolean;
+    issued: number;
+    valid: number;
+    cancelled: number;
+    refunded: number;
+    checkedIn: number;
+    attendanceRate: number | null;
+    categories: EventAnalyticsCategories;
+    revenue: EventAnalyticsTicketTypeRevenue[];
+}
+
+export type EventAnalyticsCodeKind = "coupon" | "promotion";
+
+/** A coupon or per-ticket-type promotion used by at least one issued ticket. */
+export interface EventAnalyticsCode {
+    kind: EventAnalyticsCodeKind;
+    id: number;
+    /** Coupon code, or "<ticket type> promo −20%" */
+    label: string;
+    ticketsIssued: number;
+    validTickets: number;
+    checkedIn: number;
+    attendanceRate: number | null;
+    discounts: EventAnalyticsAmount[];
+    revenue: EventAnalyticsAmount[];
+}
+
+export interface EventAnalyticsSegment {
+    valid: number;
+    checkedIn: number;
+    attendanceRate: number | null;
+}
+
+export interface EventAnalyticsSegments {
+    /** Valid tickets by purchase channel */
+    channel: {
+        online: EventAnalyticsSegment;
+        door: EventAnalyticsSegment;
+    };
+    /** Valid tickets by holder: returning = checked in at an earlier event of the same owner or official calendar */
+    audience: {
+        new: EventAnalyticsSegment;
+        returning: EventAnalyticsSegment;
+    };
+}
+
+export interface EventAnalyticsSalesDay {
+    /** YYYY-MM-DD in the event timezone */
+    date: string;
+    tickets: number;
+    cumulative: number;
+}
+
+export interface EventAnalyticsCheckinHour {
+    /** Start of the hour, RFC3339 with the event timezone offset */
+    hour: string;
+    checkins: number;
+}
+
+export interface EventAnalyticsResponse {
+    access: EventAnalyticsAccess;
+    eventEnded: boolean;
+    timezone: string;
+    generatedAt: string;
+    overview: EventAnalyticsOverview;
+    /** One row per charge currency, largest gross ticket revenue first */
+    money: EventAnalyticsMoney[];
+    /** Same as the financials summary's overallEarningsFiat; null if no revenue */
+    estimatedTotal: EventAnalyticsAmount | null;
+    // Only when access is "full"
+    ticketTypes?: EventAnalyticsTicketType[];
+    codes?: EventAnalyticsCode[];
+    segments?: EventAnalyticsSegments;
+    salesByDay?: EventAnalyticsSalesDay[];
+    checkinsByHour?: EventAnalyticsCheckinHour[];
+}
+
+/** Ticket, money, code and attendance figures for an event's organizers and admins. */
+export const getEventAnalytics = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    args: { eventId: number },
+): Promise<EventAnalyticsResponse | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.eventId}/analytics`;
+
+    const jwtToken = getJwt();
+    const headers = new Headers();
+    headers.set("Content-Type", "application/json");
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+
+    const response = await safeFetch(url, {
+        method: "GET",
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<EventAnalyticsResponse>(response);
+};
+
 export type EventPaymentKind = "payment" | "refund";
 
 /** One row of an event's payments list: a ticket payment in any currency, or a refund of one. */

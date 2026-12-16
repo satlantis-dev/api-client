@@ -364,6 +364,7 @@ import {
     generateAiEventDescription,
     getAccountEventTickets,
     getCalendarEventTags,
+    getEventAnalytics,
     getEventAttendees,
     getEventCalendars,
     getEventCouponByCode,
@@ -755,6 +756,7 @@ export class Client {
     removeTicketFromUser: ReturnType<typeof removeTicketFromUser>;
     refundTicketsInRsvp: ReturnType<typeof refundTicketsInRsvp>;
     getEventFinancialsSummary: ReturnType<typeof getEventFinancialsSummary>;
+    getEventAnalytics: ReturnType<typeof getEventAnalytics>;
     getEventPayments: ReturnType<typeof getEventPayments>;
     getEventTicketWithdrawalFee: ReturnType<typeof getEventTicketWithdrawalFee>;
     getEventFinancialsWithdrawalStatus: ReturnType<
@@ -1573,6 +1575,7 @@ export class Client {
             rest_api_url,
             getJwt,
         );
+        this.getEventAnalytics = getEventAnalytics(rest_api_url, getJwt);
         this.getEventPayments = getEventPayments(rest_api_url, getJwt);
         this.getEventTicketWithdrawalFee = getEventTicketWithdrawalFee(
             rest_api_url,
