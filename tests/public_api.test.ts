@@ -24,7 +24,7 @@ if (client instanceof Error) {
 // so that we always have up to date client SDK
 Deno.test("getPlace", async () => {
     const result = await client.getPlaceByOsmRef({
-        osmRef: "R8421413",
+        osmRef: "R3541280",
     });
     if (result instanceof Error) {
         fail(result.message);

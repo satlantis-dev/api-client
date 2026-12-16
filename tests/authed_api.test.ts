@@ -515,7 +515,7 @@ Deno.test("submitAmbassadorApplication", async (t) => {
     const receiver = InMemoryAccountContext.Generate();
 
     const place = await client.getPlaceByOsmRef({
-        osmRef: "R8421413",
+        osmRef: "R3541280",
     });
     if (place instanceof Error) fail(place.message);
 
@@ -544,7 +544,7 @@ Deno.test("submitAmbassadorApplication", async (t) => {
         assertEquals(
             text,
             `#Ambassador Application
-Place: Funchal
+Place: ${place.name}
 
 I am a pro New Yorker
 
@@ -580,7 +580,7 @@ Contact: Nostr Only
         assertEquals(
             text,
             `#Ambassador Application
-Place: Funchal
+Place: ${place.name}
 
 I am a pro New Yorker
 
