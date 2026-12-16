@@ -515,7 +515,7 @@ Deno.test("submitAmbassadorApplication", async (t) => {
     const receiver = InMemoryAccountContext.Generate();
 
     const place = await client.getPlaceByOsmRef({
-        osmRef: "R8421413",
+        osmRef: "R3541280",
     });
     if (place instanceof Error) fail(place.message);
 
