@@ -2569,6 +2569,13 @@ export interface EventAnalyticsSalesDay {
     date: string;
     tickets: number;
     cumulative: number;
+    /** `tickets` split by ticket type, by rank; types without tickets that day are left out */
+    byType?: EventAnalyticsSalesDayType[];
+}
+
+export interface EventAnalyticsSalesDayType {
+    ticketTypeId: number;
+    tickets: number;
 }
 
 export interface EventAnalyticsCheckinHour {
