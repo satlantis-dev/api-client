@@ -497,6 +497,10 @@ export type GetAccountsBySearchArgs = {
     limit?: number;
     page?: number;
     excludeSelf?: boolean;
+    /** Event admins only: people the event's host knows come first (guests, members, calendar subscribers). */
+    eventId?: number;
+    /** Community admins only: same as eventId, for the community and its owner. */
+    communityId?: number;
 };
 export const getAccountsBySearch = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
@@ -524,6 +528,12 @@ async (
     }
     if (args.excludeSelf) {
         url.searchParams.set("exclude_self", "true");
+    }
+    if (args.eventId) {
+        url.searchParams.set("event_id", args.eventId.toString());
+    }
+    if (args.communityId) {
+        url.searchParams.set("community_id", args.communityId.toString());
     }
 
     const headers = new Headers();
