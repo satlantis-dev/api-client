@@ -42,6 +42,8 @@ export type PlanLimits = {
     readonly addonsPerEvent: number;
     readonly platformFeePercent: number;
     readonly ticketEmbed: boolean;
+    /** Styling the ticket embed to match the site it is on (Pro). */
+    readonly ticketEmbedTheme: boolean;
     /** Events of the account's communities show the community's own top bar (Pro). */
     readonly communityBrandedEvents: boolean;
     /** "Get Started" button opening the membership checkout on another site (Pro). */
