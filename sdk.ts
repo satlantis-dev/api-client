@@ -36,6 +36,17 @@ import {
 } from "./api/account.ts";
 import { getIpInfo } from "./api/ip.ts";
 import {
+    createEventSurvey,
+    deleteEventSurvey,
+    getEventSurveyResults,
+    getEventSurveys,
+    sendEventSurvey,
+    sendEventSurveyPreview,
+    setEventSurveyClosed,
+    updateEventSurvey,
+} from "./api/secure/survey.ts";
+import { getPublicEventSurvey, submitPublicEventSurveyResponse } from "./api/survey.ts";
+import {
     getAccountRolesForLocation,
     getLocation,
     getLocationByGoogleId,
@@ -669,6 +680,16 @@ export class Client {
     deleteAnnouncement: ReturnType<typeof deleteAnnouncement>;
     getAnnouncement: ReturnType<typeof getAnnouncement>;
     getAnnouncementDeliveries: ReturnType<typeof getAnnouncementDeliveries>;
+    getEventSurveys: ReturnType<typeof getEventSurveys>;
+    createEventSurvey: ReturnType<typeof createEventSurvey>;
+    updateEventSurvey: ReturnType<typeof updateEventSurvey>;
+    deleteEventSurvey: ReturnType<typeof deleteEventSurvey>;
+    sendEventSurveyPreview: ReturnType<typeof sendEventSurveyPreview>;
+    sendEventSurvey: ReturnType<typeof sendEventSurvey>;
+    setEventSurveyClosed: ReturnType<typeof setEventSurveyClosed>;
+    getEventSurveyResults: ReturnType<typeof getEventSurveyResults>;
+    getPublicEventSurvey: ReturnType<typeof getPublicEventSurvey>;
+    submitPublicEventSurveyResponse: ReturnType<typeof submitPublicEventSurveyResponse>;
     setAnnouncementDiscussion: ReturnType<typeof setAnnouncementDiscussion>;
     putAnnouncementContent: ReturnType<typeof putAnnouncementContent>;
     putEventDiscussionNote: ReturnType<typeof putEventDiscussionNote>;
@@ -1451,6 +1472,16 @@ export class Client {
         this.deleteAnnouncement = deleteAnnouncement(rest_api_url, getJwt);
         this.getAnnouncement = getAnnouncement(rest_api_url, getJwt);
         this.getAnnouncementDeliveries = getAnnouncementDeliveries(rest_api_url, getJwt);
+        this.getEventSurveys = getEventSurveys(rest_api_url, getJwt);
+        this.createEventSurvey = createEventSurvey(rest_api_url, getJwt);
+        this.updateEventSurvey = updateEventSurvey(rest_api_url, getJwt);
+        this.deleteEventSurvey = deleteEventSurvey(rest_api_url, getJwt);
+        this.sendEventSurveyPreview = sendEventSurveyPreview(rest_api_url, getJwt);
+        this.sendEventSurvey = sendEventSurvey(rest_api_url, getJwt);
+        this.setEventSurveyClosed = setEventSurveyClosed(rest_api_url, getJwt);
+        this.getEventSurveyResults = getEventSurveyResults(rest_api_url, getJwt);
+        this.getPublicEventSurvey = getPublicEventSurvey(rest_api_url);
+        this.submitPublicEventSurveyResponse = submitPublicEventSurveyResponse(rest_api_url);
         this.setAnnouncementDiscussion = setAnnouncementDiscussion(rest_api_url, getJwt);
         this.putAnnouncementContent = putAnnouncementContent(rest_api_url, getJwt);
         this.putEventDiscussionNote = putEventDiscussionNote(rest_api_url, getJwt);
@@ -4456,6 +4487,7 @@ export * from "./models/premium.ts";
 export * from "./models/region.ts";
 export * from "./models/interest.ts";
 export * from "./models/reaction.ts";
+export * from "./models/survey.ts";
 export * from "./models/collection.ts";
 export * from "./models/activity.ts";
 export * from "./models/todo.ts";
