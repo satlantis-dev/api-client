@@ -1258,6 +1258,11 @@ async (args: {
      * without a `ticketTypeId` is rejected with a 400.
      */
     issueTickets?: boolean;
+    /**
+     * Groups the requests of one send (SAT-6231): requests with the same key
+     * for the event are recorded as one sent invitation. At most 64 characters.
+     */
+    sendKey?: string;
     options?: {
         signal: AbortSignal;
     };
@@ -1279,6 +1284,7 @@ async (args: {
         invitationMessage: args.invitationMessage,
         ticketTypeId: args.ticketTypeId,
         issueTickets: args.issueTickets,
+        sendKey: args.sendKey,
     };
     const response = await safeFetch(url, {
         method: "POST",
@@ -1342,6 +1348,11 @@ export type InviteEventGuestsArgs = {
     invitationMessage?: string;
     ticketTypeId?: number;
     tickets?: IssuedTicket[];
+    /**
+     * Groups the requests of one send (SAT-6231): requests with the same key
+     * for the event are recorded as one sent invitation. At most 64 characters.
+     */
+    sendKey?: string;
     options?: {
         signal: AbortSignal;
     };
@@ -1370,6 +1381,7 @@ export const inviteEventGuests =
                 invitationMessage: args.invitationMessage,
                 ticketTypeId: args.ticketTypeId,
                 tickets: args.tickets,
+                sendKey: args.sendKey,
             }),
             signal: args.options?.signal,
         });
@@ -1392,6 +1404,11 @@ export type InviteEventGuestsCSVArgs = {
      * without a `ticketTypeId` is rejected with a 400.
      */
     issueTickets?: boolean;
+    /**
+     * Groups the requests of one send (SAT-6231): requests with the same key
+     * for the event are recorded as one sent invitation. At most 64 characters.
+     */
+    sendKey?: string;
     options?: {
         signal: AbortSignal;
     };
@@ -1425,6 +1442,9 @@ export const inviteEventGuestsCSV =
         }
         if (args.issueTickets !== undefined) {
             formData.append("issueTickets", String(args.issueTickets));
+        }
+        if (args.sendKey) {
+            formData.append("sendKey", args.sendKey);
         }
 
         const response = await safeFetch(url, {
