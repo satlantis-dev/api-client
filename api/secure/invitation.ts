@@ -58,18 +58,3 @@ export const getEventInvitation =
             "GET",
             `${invitationsPath(args.calendarEventId)}/${args.invitationId}`,
         );
-
-/**
- * Emails a copy of a sent invitation to `email`: its subject, message and tickets
- * as recipients got them, with the event as it is now. Nothing is recorded.
- */
-export const sendEventInvitationCopy =
-    (urlArg: URL, getJwt: func_GetJwt) =>
-    (args: { calendarEventId: number; invitationId: number; email: string }) =>
-        invitationRequest<{}>(
-            urlArg,
-            getJwt,
-            "POST",
-            `${invitationsPath(args.calendarEventId)}/${args.invitationId}/preview`,
-            { email: args.email },
-        );
