@@ -136,10 +136,17 @@ export type GuestTimelineEntryType =
     | "ticket_added"
     | "ticket_removed"
     | "communication"
-    | "check_in";
+    | "check_in"
+    | "check_out"
+    | "bitcoin_sent";
 
 export type RSVPStatusChangeData = {
     status: RsvpStatus;
+    /** Who made the change; prefer the entry's actor, which carries the profile. */
+    statusUpdatedById?: number;
+    paymentAmount?: number;
+    currency?: OrderCurrency;
+    ticketTypeName?: string;
 };
 
 export type PaymentInboundData = {
@@ -201,6 +208,26 @@ export type CheckInData = {
     ticketTypeName: string;
 };
 
+export type CheckOutData = {
+    ticketId: number;
+    ticketCode: string;
+    ticketTypeName: string;
+};
+
+export type BitcoinSentData = {
+    transactionId: number;
+    amount: number;
+    fee: number;
+    currency: string;
+    status: "pending" | "completed" | "failed" | "cancelled";
+    memo?: string;
+    destination?: string;
+    lightningPaymentHash?: string;
+    isBulk: boolean;
+    completedAt?: string;
+    failedAt?: string;
+};
+
 export type TimelineData = {
     rsvpStatusChange?: RSVPStatusChangeData;
     paymentInbound?: PaymentInboundData;
@@ -209,12 +236,33 @@ export type TimelineData = {
     ticketRemoved?: TicketRemovedData;
     communication?: CommunicationData;
     checkIn?: CheckInData;
+    checkOut?: CheckOutData;
+    bitcoinSent?: BitcoinSentData;
+};
+
+/** The actor's relation to the event and guest, as of now. "admin" is an admin cohost or an
+ * editor of the event's official calendar. */
+export type TimelineActorRole = "guest" | "organizer" | "platform_admin" | "admin" | "staff";
+
+/** Who did a guest timeline entry. */
+export type TimelineActor = {
+    accountId: number;
+    name: string;
+    displayName: string;
+    username: string;
+    picture: string;
+    npub: string;
+    /** Absent when the account no longer has a role on the event (a removed cohost). */
+    role?: TimelineActorRole;
 };
 
 export type GuestTimelineEntry = {
     type: GuestTimelineEntryType;
     timestamp: string;
     data: TimelineData;
+    /** Absent when unknown: actions are only attributed since 2026-12 (RSVP approvals and
+     * rejections since 2026-10), and not those made by the system (webhooks, jobs). */
+    actor?: TimelineActor;
 };
 
 export type EventUserTimeline = {
