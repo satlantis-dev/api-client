@@ -371,7 +371,14 @@ export interface EventRsvpsResponse {
     rsvpRejectedCount: number;
     /** Tickets checked in (status "used"): the number of people who attended. Optional until the api serves it everywhere. */
     checkedInCount?: number;
+    /** Guests (not tickets) with at least one ticket checked in: what `check_in: "checked_in"` returns. */
+    checkedInGuestCount?: number;
+    /** Guests with an active ticket and none checked in yet: what `check_in: "not_checked_in"` returns. */
+    notCheckedInGuestCount?: number;
 }
+
+/** Guest-list check-in filter: guests with a ticket checked in, or holding a ticket and not checked in yet. */
+export type GuestCheckInFilter = "checked_in" | "not_checked_in";
 
 export interface GetEventRsvpsArgs {
     eventId?: string;
@@ -388,6 +395,8 @@ export interface GetEventRsvpsArgs {
     ticket_type_id?: string | string[];
     /** Only guests who bought one of these add-ons. Multiple values are serialized as CSV. */
     addon_id?: string | string[];
+    /** checked_in: guests with at least one ticket checked in; not_checked_in: guests with an active ticket and none checked in yet. */
+    check_in?: GuestCheckInFilter;
     options?: {
         signal: AbortSignal;
     };
