@@ -46,6 +46,7 @@ import {
     updateEventSurvey,
 } from "./api/secure/survey.ts";
 import { getPublicEventSurvey, submitPublicEventSurveyResponse } from "./api/survey.ts";
+import { getEventInvitation, getEventInvitations, sendEventInvitationCopy } from "./api/secure/invitation.ts";
 import {
     getAccountRolesForLocation,
     getLocation,
@@ -688,6 +689,9 @@ export class Client {
     sendEventSurvey: ReturnType<typeof sendEventSurvey>;
     setEventSurveyClosed: ReturnType<typeof setEventSurveyClosed>;
     getEventSurveyResults: ReturnType<typeof getEventSurveyResults>;
+    getEventInvitations: ReturnType<typeof getEventInvitations>;
+    getEventInvitation: ReturnType<typeof getEventInvitation>;
+    sendEventInvitationCopy: ReturnType<typeof sendEventInvitationCopy>;
     getPublicEventSurvey: ReturnType<typeof getPublicEventSurvey>;
     submitPublicEventSurveyResponse: ReturnType<typeof submitPublicEventSurveyResponse>;
     setAnnouncementDiscussion: ReturnType<typeof setAnnouncementDiscussion>;
@@ -1480,6 +1484,9 @@ export class Client {
         this.sendEventSurvey = sendEventSurvey(rest_api_url, getJwt);
         this.setEventSurveyClosed = setEventSurveyClosed(rest_api_url, getJwt);
         this.getEventSurveyResults = getEventSurveyResults(rest_api_url, getJwt);
+        this.getEventInvitations = getEventInvitations(rest_api_url, getJwt);
+        this.getEventInvitation = getEventInvitation(rest_api_url, getJwt);
+        this.sendEventInvitationCopy = sendEventInvitationCopy(rest_api_url, getJwt);
         this.getPublicEventSurvey = getPublicEventSurvey(rest_api_url);
         this.submitPublicEventSurveyResponse = submitPublicEventSurveyResponse(rest_api_url);
         this.setAnnouncementDiscussion = setAnnouncementDiscussion(rest_api_url, getJwt);
@@ -4488,6 +4495,16 @@ export * from "./models/region.ts";
 export * from "./models/interest.ts";
 export * from "./models/reaction.ts";
 export * from "./models/survey.ts";
+export type {
+    EventInvitationDetail,
+    EventInvitationSummary,
+    InvitationChannelDelivery,
+    InvitationDeliveryCounts,
+    InvitationDeliveryStatus,
+    InvitationRecipient,
+    InvitationSource,
+    InvitationTicket,
+} from "./models/invitation.ts";
 export * from "./models/collection.ts";
 export * from "./models/activity.ts";
 export * from "./models/todo.ts";
