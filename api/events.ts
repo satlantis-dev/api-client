@@ -308,6 +308,8 @@ export interface PublicTicketDetails {
     couponCode?: string;
     couponDiscountAmount?: number;
     couponDiscountPercent?: number;
+    /** The host's post-registration message for this ticket, once the holder's RSVP is accepted. */
+    confirmationMessage?: EventRsvpConfirmationMessage;
 }
 
 export interface EventDetailsPLace {
@@ -1478,6 +1480,8 @@ export enum EventTicketStatus {
 
 export interface UpdateEventTicketStatusPayloadType {
     status: EventTicketStatus;
+    /** The event being checked in for: the api refuses (400) a ticket of another event. */
+    eventId?: number;
 }
 
 export const updateEventTicketStatus = (urlArg: URL, getJwt: func_GetJwt) =>
