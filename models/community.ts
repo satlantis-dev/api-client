@@ -41,6 +41,8 @@ export type Community = {
     // Featured Communities carousel. Present on GET /communities/{id} (the
     // response embeds the full model) but absent from the discovery DTO below.
     featured?: boolean;
+    /** Kept out of public listings (discover, search, carousels, profiles); the page stays reachable by link. Set via updateCommunityListing. */
+    isUnlisted?: boolean;
     // Community-level currency (USD default). Source of truth for all paid tier pricing;
     // tiers no longer store their own currency. Changed via changeCommunityCurrency.
     currency?: OrderCurrency | null;
@@ -70,6 +72,8 @@ export type CommunityDTO = {
     upcomingEventCount?: number;
     calendars?: Calendar[];
     whopId?: string;
+    /** Only platform admins get unlisted communities in search results. */
+    isUnlisted?: boolean;
     createdAt: string;
     /** Absent from api builds older than the field. */
     updatedAt?: string;

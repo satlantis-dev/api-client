@@ -576,6 +576,39 @@ async (args: UnmarkCommunityAsFeaturedArgs) => {
     return handleResponse(response);
 };
 
+export type UpdateCommunityListingArgs = {
+    communityId: number;
+    /** true keeps the community out of public listings (link only); false relists it. */
+    isUnlisted: boolean;
+};
+
+// Community admins only. PUTs /unlist or /relist; responds 204 with no body,
+// so handleResponse yields {}.
+export const updateCommunityListing = (
+    urlArg: URL,
+    getJwt: func_GetJwt,
+) =>
+async (args: UpdateCommunityListingArgs) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/communities/${args.communityId}/${args.isUnlisted ? "unlist" : "relist"}`;
+
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+
+    const response = await safeFetch(url, {
+        method: "PUT",
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse(response);
+};
+
 export type RemoveCommunityAdminsArgs = {
     communityId: number;
     accountIds: number[];
