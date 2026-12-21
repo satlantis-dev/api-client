@@ -584,6 +584,7 @@ import {
     unmarkCommunityAsFeatured,
     updateCommunity,
     updateCommunityGalleryImageRank,
+    updateCommunityListing,
     updateCommunityMember,
     updateCommunityMemberAdminFields,
     updateCommunityMembershipTier,
@@ -1256,6 +1257,7 @@ export class Client {
     unlinkCalendarFromCommunity: ReturnType<typeof unlinkCalendarFromCommunity>;
     markCommunityAsFeatured: ReturnType<typeof markCommunityAsFeatured>;
     unmarkCommunityAsFeatured: ReturnType<typeof unmarkCommunityAsFeatured>;
+    updateCommunityListing: ReturnType<typeof updateCommunityListing>;
     addCommunityGalleryImage: ReturnType<typeof addCommunityGalleryImage>;
     updateCommunityGalleryImageRank: ReturnType<
         typeof updateCommunityGalleryImageRank
@@ -2179,6 +2181,10 @@ export class Client {
             getJwt,
         );
         this.unmarkCommunityAsFeatured = unmarkCommunityAsFeatured(
+            rest_api_url,
+            getJwt,
+        );
+        this.updateCommunityListing = updateCommunityListing(
             rest_api_url,
             getJwt,
         );
