@@ -13,6 +13,7 @@ Deno.test("getAccountsBySearch: the host context is sent only when given", async
         await search({ username: "ann" });
         await search({ username: "ann", eventId: 7 });
         await search({ username: "ann", communityId: 9 });
+        await search({ username: "ann", asHost: true });
     } finally {
         globalThis.fetch = original;
     }
@@ -20,5 +21,6 @@ Deno.test("getAccountsBySearch: the host context is sent only when given", async
         "?username=ann",
         "?username=ann&event_id=7",
         "?username=ann&community_id=9",
+        "?username=ann&as_host=true",
     ]);
 });

@@ -501,6 +501,8 @@ export type GetAccountsBySearchArgs = {
     eventId?: number;
     /** Community admins only: same as eventId, for the community and its owner. */
     communityId?: number;
+    /** The caller's own people come first, e.g. for a new event. Ignored with eventId or communityId. */
+    asHost?: boolean;
 };
 export const getAccountsBySearch = (urlArg: URL, getJwt: func_GetJwt) =>
 async (
@@ -534,6 +536,9 @@ async (
     }
     if (args.communityId) {
         url.searchParams.set("community_id", args.communityId.toString());
+    }
+    if (args.asHost) {
+        url.searchParams.set("as_host", "true");
     }
 
     const headers = new Headers();
