@@ -2072,12 +2072,20 @@ export const GetUserPaymentsFromCalendar =
         if (response instanceof Error) {
             return response;
         }
-        return handleResponse<{
-            payments: CalendarEventTicketOrderPayment[];
-            totalAmountBtc: number;
-            totalAmountUsd: number;
-        }>(response);
+        return handleResponse<CalendarPaymentsResponse>(response);
     };
+
+/** A guest's ticket payments across a calendar's events, with their totals. */
+export type CalendarPaymentsResponse = {
+    payments: CalendarEventTicketOrderPayment[];
+    totalAmountBtc: number;
+    totalAmountUsd: number;
+    /** The paid total in fiatCurrency, in its smallest unit. */
+    totalAmountFiat?: number;
+    fiatCurrency?: string;
+    /** The paid total per fiat currency, in each one's smallest unit (amounts in different currencies can't be added). */
+    fiatTotals?: Record<string, number>;
+};
 
 export const GetAccountEventsFromCalendar =
     (urlArg: URL, getJwt: () => string) => async (args: { npub: string; calendarId: number }) => {
@@ -2127,11 +2135,7 @@ export const GetAccountPaymentsFromCalendar =
         if (response instanceof Error) {
             return response;
         }
-        return handleResponse<{
-            payments: CalendarEventTicketOrderPayment[];
-            totalAmountBtc: number;
-            totalAmountUsd: number;
-        }>(response);
+        return handleResponse<CalendarPaymentsResponse>(response);
     };
 
 export function markCalendarAsFeatured(urlArg: URL, getJwt: func_GetJwt) {
