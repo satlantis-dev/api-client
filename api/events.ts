@@ -1719,6 +1719,13 @@ export interface EventTicketType {
     isSoldOut?: boolean;
     totalFundsCollected: number;
     totalFundsCollectedFiat: number;
+    /**
+     * Event admins only: all of the ticket type's revenue in eventFiatCurrency (minor units), BTC
+     * sales converted at the rate stored at checkout, add-ons left out. Gross of refunds, like the
+     * event's overallEarningsFiat; absent when it couldn't be worked out.
+     */
+    totalFundsCollectedEventFiat?: number;
+    eventFiatCurrency?: FiatCurrency;
     warning?: string;
     priceAmountForBTC?: number | null;
     isHidden: boolean;
