@@ -38,6 +38,7 @@ export enum CouponDiscountType {
 export enum CouponScope {
     Event = "event",
     Calendar = "calendar",
+    Community = "community",
     Plan = "plan",
 }
 
@@ -134,6 +135,8 @@ export type CalendarEventTicketOrderRefund = {
 export type CreateCouponPayload = {
     calendarEventId?: number;
     calendarId?: number;
+    /** Required when scope is "community". */
+    communityId?: number;
     code: string;
     description?: string | null;
     discountAmount?: number | null;
@@ -148,6 +151,11 @@ export type CreateCouponPayload = {
     scope: CouponScope;
     startsAt?: string | null;
     ticketTypeIds?: number[] | null;
+    /**
+     * Community scope: membership tier IDs the coupon applies to; empty = all tiers. On update,
+     * omit to leave the restriction unchanged and send [] to clear it.
+     */
+    tierIds?: number[] | null;
 };
 
 export type CalendarEventCoupon = {
@@ -155,7 +163,9 @@ export type CalendarEventCoupon = {
     scope: CouponScope;
     calendarEventId?: number;
     calendarId?: number;
+    communityId?: number;
     ticketTypeIds?: number[];
+    tierIds?: number[];
     planIds?: number[];
     code: string;
     description?: string;

@@ -525,6 +525,7 @@ import {
     getCommunities,
     getCommunityById,
     getCommunityCalendarEvents,
+    getCommunityCoupons,
     getCommunityEvents,
     getCommunityFinancialSummary,
     getCommunityFinancialTransactions,
@@ -1333,6 +1334,7 @@ export class Client {
     previewCommunityCoupon: ReturnType<
         typeof previewCommunityCoupon
     >;
+    getCommunityCoupons: ReturnType<typeof getCommunityCoupons>;
     cancelMembershipPaymentLink: ReturnType<
         typeof cancelMembershipPaymentLink
     >;
@@ -2305,6 +2307,7 @@ export class Client {
             getJwt,
         );
         this.previewCommunityCoupon = previewCommunityCoupon(rest_api_url);
+        this.getCommunityCoupons = getCommunityCoupons(rest_api_url, getJwt);
         this.cancelMembershipPaymentLink = cancelMembershipPaymentLink(
             rest_api_url,
             getJwt,
