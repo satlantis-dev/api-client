@@ -45,7 +45,11 @@ import {
     setEventSurveyClosed,
     updateEventSurvey,
 } from "./api/secure/survey.ts";
-import { getPublicEventSurvey, submitPublicEventSurveyResponse } from "./api/survey.ts";
+import {
+    getPublicEventSurvey,
+    savePublicEventSurveyRating,
+    submitPublicEventSurveyResponse,
+} from "./api/survey.ts";
 import { getEventInvitation, getEventInvitations } from "./api/secure/invitation.ts";
 import {
     getAccountRolesForLocation,
@@ -694,6 +698,7 @@ export class Client {
     getEventInvitation: ReturnType<typeof getEventInvitation>;
     getPublicEventSurvey: ReturnType<typeof getPublicEventSurvey>;
     submitPublicEventSurveyResponse: ReturnType<typeof submitPublicEventSurveyResponse>;
+    savePublicEventSurveyRating: ReturnType<typeof savePublicEventSurveyRating>;
     setAnnouncementDiscussion: ReturnType<typeof setAnnouncementDiscussion>;
     putAnnouncementContent: ReturnType<typeof putAnnouncementContent>;
     putEventDiscussionNote: ReturnType<typeof putEventDiscussionNote>;
@@ -1489,6 +1494,7 @@ export class Client {
         this.getEventInvitation = getEventInvitation(rest_api_url, getJwt);
         this.getPublicEventSurvey = getPublicEventSurvey(rest_api_url);
         this.submitPublicEventSurveyResponse = submitPublicEventSurveyResponse(rest_api_url);
+        this.savePublicEventSurveyRating = savePublicEventSurveyRating(rest_api_url);
         this.setAnnouncementDiscussion = setAnnouncementDiscussion(rest_api_url, getJwt);
         this.putAnnouncementContent = putAnnouncementContent(rest_api_url, getJwt);
         this.putEventDiscussionNote = putEventDiscussionNote(rest_api_url, getJwt);
