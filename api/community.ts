@@ -35,7 +35,7 @@ import type {
     UserCommunity,
     UserCommunityMembershipPaymentsResponse,
 } from "../models/community.ts";
-import type { OrderCurrency } from "../models/ticketing.ts";
+import type { GetEventCouponsResponse, OrderCurrency } from "../models/ticketing.ts";
 import type { InvitationContact, InvitationFailure } from "../models/invitation.ts";
 
 export type CreateCommunityFromCalendarArgs = {
@@ -1881,6 +1881,29 @@ async (args: CreateMembershipPaymentLinkArgs) => {
         return response;
     }
     return handleResponse<CreateMembershipPaymentLinkResponse>(response);
+};
+
+// GET /secure/communities/{id}/coupons — community admins; the community's coupons bucketed into
+// active, inactive (switched off, not started or ended) and deleted. Create, update and delete
+// go through the shared /secure/coupons calls (createEventCoupon etc.) with scope "community".
+export const getCommunityCoupons = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    communityId: number,
+): Promise<GetEventCouponsResponse | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/communities/${communityId}/coupons`;
+
+    const jwtToken = getJwt();
+    const headers = new Headers();
+    if (jwtToken) {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
+
+    const response = await safeFetch(url, { method: "GET", headers });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse<GetEventCouponsResponse>(response);
 };
 
 export type PreviewCommunityCouponArgs = {
