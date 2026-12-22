@@ -2671,6 +2671,8 @@ async () => {
 
 export type DeleteCommunityArgs = {
     communityId: number;
+    /** Also delete the community's calendars; by default they are kept and detached. */
+    deleteCalendars?: boolean;
 };
 
 export const deleteCommunity = (
@@ -2684,6 +2686,9 @@ async (args: DeleteCommunityArgs) => {
     }
     const url = copyURL(urlArg);
     url.pathname = `/secure/communities/${args.communityId}`;
+    if (args.deleteCalendars) {
+        url.searchParams.set("deleteCalendars", "true");
+    }
 
     const headers = new Headers();
     headers.set("Authorization", `Bearer ${jwtToken}`);
