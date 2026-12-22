@@ -508,7 +508,15 @@ export type CommunityFinancialTransactionPayment = CommunityMembershipPayment & 
     refunds?: CommunityMembershipRefund[] | null;
 };
 
-export type CommunityFinancialTransactionKind = "payment" | "refund";
+export type CommunityFinancialTransactionKind = "payment" | "refund" | "reimbursement";
+
+// Platform fees Satlantis paid back to the community offline. Amount in minor units (sats for BTC).
+export type CommunityHostReimbursement = {
+    id: number;
+    amount: number;
+    currency: string;
+    reimbursedAt: string;
+};
 
 export type CommunityFinancialTransaction = {
     type: CommunityFinancialTransactionKind;
@@ -519,6 +527,8 @@ export type CommunityFinancialTransaction = {
             payment?: CommunityFinancialTransactionPayment | null;
         })
         | null;
+    // Set on type "reimbursement" rows (which have no payment); only listed when no status filter is given.
+    reimbursement?: CommunityHostReimbursement | null;
     // Resolved server-side from the payment's subscription (displayName →
     // name → nip05 → username → shortened npub). Empty string when the
     // backend can't resolve them; absent on pre-2026-07-10 deploys.
