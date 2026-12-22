@@ -2397,6 +2397,11 @@ export interface CurrencyEarnings {
     // GET /secure/orders/{orderId}/history. Declared so the "Merchant Fees"
     // line lights up on its own once the backend starts sending it.
     processorFees?: number;
+    // This rail's share of the platform fees Satlantis paid back to the host
+    // outside the platform: offline reimbursements are split between the fiat
+    // and Bitcoin rails in proportion to the platform fees charged on each.
+    // Same unit as `platformFees`. Absent on apis from before SAT-6192.
+    platformFeesReimbursed?: number;
     // The rate behind `platformFees`, as a percentage (2.9 for Starter's 2.9%).
     // Also not in the api-dev payload yet, and also only available per order
     // (`payment.platformFee.platformFeePercent`). The rate is plan-dependent —
