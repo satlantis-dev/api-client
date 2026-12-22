@@ -2667,11 +2667,15 @@ async (
     return handleResponse<EventAnalyticsResponse>(response);
 };
 
-export type EventPaymentKind = "payment" | "refund";
+export type EventPaymentKind = "payment" | "refund" | "reimbursement";
 
-/** One row of an event's payments list: a ticket payment in any currency, or a refund of one. */
+/**
+ * One row of an event's payments list: a ticket payment in any currency, a refund of one, or
+ * platform fees Satlantis paid back to the host offline (kind "reimbursement": method "offline",
+ * status "completed", orderId 0, no buyer).
+ */
 export interface EventPayment {
-    /** The ticket payment id (kind "payment") or the refund id (kind "refund"). */
+    /** The ticket payment id (kind "payment"), the refund id (kind "refund") or the reimbursement id (kind "reimbursement"). */
     id: number;
     kind: EventPaymentKind;
     orderId: number;
