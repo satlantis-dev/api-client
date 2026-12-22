@@ -9,6 +9,9 @@ export type SurveyQuestionType =
     | "single_choice"
     | "multiple_choice";
 
+/** How a rating question shows its scores, best first: 5 to 1, or 🤩 🙂 😕 😞 😡. */
+export type SurveyRatingStyle = "numbers" | "emojis";
+
 /** One question of an event survey. `id` is stable: answers refer to it. */
 export interface SurveyQuestion {
     /** Leave empty on new questions: the api assigns one. */
@@ -18,6 +21,8 @@ export interface SurveyQuestion {
     required: boolean;
     /** Choice questions only. */
     options?: string[];
+    /** Rating questions only; missing means numbers. */
+    style?: SurveyRatingStyle;
 }
 
 /** A number for rating, a string for text and single choice, a list for multiple choice. */
@@ -69,7 +74,7 @@ export interface CalendarEventSurveyResultRow {
     sentAt?: string;
     deliveredAt?: string;
     openedAt?: string;
-    /** Empty until the guest answered. */
+    /** Final once respondedAt is set. Before that, ratings the guest picked from the email (a partial answer), or empty. */
     answers: SurveyAnswer[];
     respondedAt?: string;
 }
@@ -95,7 +100,7 @@ export interface PublicEventSurvey {
     intro: string;
     questions: SurveyQuestion[];
     state: PublicSurveyState;
-    /** The guest's own answers, once answered. */
+    /** The guest's own answers: final once answered, otherwise ratings picked from the email. */
     answers?: SurveyAnswer[];
     respondedAt?: string;
 }
