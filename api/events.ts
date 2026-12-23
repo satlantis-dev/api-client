@@ -191,6 +191,8 @@ export interface EventDetails {
     attendeesRestricted?: boolean;
     /** Unlisted, or members-only in any calendar: its announcements, comments and replies never go to Nostr. */
     isPrivate?: boolean;
+    /** Card (fiat) orders can be paid at this event, through Stripe or PayWay; false = Bitcoin only. */
+    acceptsCard?: boolean;
     userRsvp?: {
         id: number;
         accountId: number;
