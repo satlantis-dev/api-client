@@ -534,6 +534,10 @@ export type CommunityFinancialTransaction = {
     // backend can't resolve them; absent on pre-2026-07-10 deploys.
     tierName?: string;
     accountName?: string;
+    // Set on rows in sats: their value (minor units) in the community's currency, USD for a
+    // community priced in BTC, at the BTC rate of the payment's time.
+    fiatAmount?: number;
+    fiatCurrency?: string;
 };
 
 export type CommunityFinancialTransactionsResponse = {
