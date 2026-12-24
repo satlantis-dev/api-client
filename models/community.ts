@@ -538,6 +538,14 @@ export type CommunityFinancialTransaction = {
     // community priced in BTC, at the BTC rate of the payment's time.
     fiatAmount?: number;
     fiatCurrency?: string;
+    // Set in a member's transactions (not the community-wide list), on payment rows a coupon was
+    // applied to; named as on event order items. The amount it took off is the payment's
+    // `couponDiscountAmount`. The percentage is absent for fixed-amount coupons and when it no
+    // longer explains that amount (e.g. the coupon was edited since).
+    couponCode?: string;
+    couponDiscountPercent?: number;
+    // Price before the coupon, in the payment's currency (minor units).
+    originalPrice?: number;
 };
 
 export type CommunityFinancialTransactionsResponse = {
