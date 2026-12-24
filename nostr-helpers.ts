@@ -165,6 +165,38 @@ export function calendarEventAddressTags(event: CalendarEventAddressFields): [st
     return [["a", `${kind}:${pubkey}:${dtag}`]];
 }
 
+/** The Satlantis web app of an api, e.g. https://www.satlantis.io. */
+export function webAppOrigin(restApiUrl: URL): string {
+    return restApiUrl.host === "api-dev.satlantis.io"
+        ? "https://dev.satlantis.io"
+        : "https://www.satlantis.io";
+}
+
+/**
+ * The description, summary and extra tags that link the Nostr version of a calendar event to its
+ * page on Satlantis, since other clients can't take registrations. Not for externally managed events.
+ *
+ * The link also opens the summary because clients like Amethyst show only that on an event's card,
+ * and the `alt` tag is what clients that don't know calendar events show. The api removes the link
+ * from the description and summary it stores (services/event.nostr.link.go), so the texts must stay
+ * the same in both. The `r` tag must come after the event's own: the api reads the join link of an
+ * online event from the first one.
+ */
+export function withSatlantisLink(
+    event: { title: string; description: string; summary: string },
+    url: string,
+) {
+    const join = (...parts: string[]) => parts.filter((part) => part).join("\n\n");
+    return {
+        description: join(
+            event.description,
+            `*Find this event on Satlantis (${url}). RSVPs must be done there.*`,
+        ),
+        summary: join(`RSVP on Satlantis: ${url}`, event.summary),
+        tags: [["r", url], ["alt", `${event.title}: ${url}`]] as [string, string][],
+    };
+}
+
 /**
  * Contact list copies for `author` from the fallback relays, the bootstrap relays, and the relays
  * in the author's NIP-65 list. The fallback and bootstrap relays are asked for the contact list

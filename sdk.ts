@@ -278,6 +278,8 @@ import {
     parseNoteTags,
     unfollowPubkeys,
     updateFollowings,
+    webAppOrigin,
+    withSatlantisLink,
 } from "./nostr-helpers.ts";
 import { getPubkeyByNip05 } from "./api/nip5.ts";
 import { safeFetch } from "./helpers/safe-fetch.ts";
@@ -2541,6 +2543,14 @@ export class Client {
     };
 
     // Calendar Event
+    /** The texts and tags linking an event's Nostr version to its page, found by its id or d tag. */
+    private calendarEventLink(
+        args: { title: string; description: string; summary: string },
+        idOrDTag: number | string,
+    ) {
+        return withSatlantisLink(args, `${webAppOrigin(this.rest_api_url)}/events/${idOrDTag}`);
+    }
+
     createCalendarEvent = async (args: {
         // When set, the event is created via POST /secure/calendar/{calendarId}/events,
         // which also adds it to the calendar and sets it as the event's official
@@ -2593,8 +2603,12 @@ export class Client {
         if (signer instanceof Error) {
             return signer;
         }
+        // The event has no id until the api stores it, so its link uses the d tag, which the api and
+        // web app also accept.
+        const dTag = generateUUID();
+        const link = args.isExternallyManaged ? undefined : this.calendarEventLink(args, dTag);
         const tags: Tag[] = [
-            ["d", generateUUID()],
+            ["d", dTag],
             ["t", args.calendarEventType],
             ["r", args.url],
             ["title", args.title],
@@ -2603,7 +2617,7 @@ export class Client {
             ["end", Math.floor(args.endDate.getTime() / 1000).toString()],
             ["start_tzid", args.timezone],
             ["g", args.geoHash],
-            ["summary", args.summary],
+            ["summary", link?.summary ?? args.summary],
             ["url", args.url],
             ["calendar_event_tags", args.calendarEventTags ?? ""],
             ["autoFollow", args.autoFollow ?? "owner"],
@@ -2669,9 +2683,13 @@ export class Client {
             tags.push(["currency", args.currency]);
         }
 
+        if (link) {
+            tags.push(...link.tags);
+        }
+
         const event = await prepareNostrEvent(signer, {
             kind: NostrKind.Calendar_Time,
-            content: args.description,
+            content: link?.description ?? args.description,
             tags,
         });
 
@@ -2757,13 +2775,16 @@ export class Client {
         // don't pass it get the one stored on the event. Events that were never published to
         // Nostr (e.g. some imported ones) have none yet, so this first version gets a new one.
         let dTag = args.dTag;
-        if (!dTag) {
+        let isExternallyManaged = args.isExternallyManaged;
+        if (!dTag || isExternallyManaged === undefined) {
             const existing = await this.getEventDetails({ eventId: args.calendarEventId.toString() });
             if (existing instanceof Error) {
                 return existing;
             }
-            dTag = existing.dtag || generateUUID();
+            dTag = dTag || existing.dtag || generateUUID();
+            isExternallyManaged ??= existing.isExternallyManaged;
         }
+        const link = isExternallyManaged ? undefined : this.calendarEventLink(args, args.calendarEventId);
 
         const tags: Tag[] = [
             ["d", dTag],
@@ -2775,7 +2796,7 @@ export class Client {
             ["end", Math.floor(args.endDate.getTime() / 1000).toString()],
             ["start_tzid", args.timezone],
             ["g", args.geoHash],
-            ["summary", args.summary],
+            ["summary", link?.summary ?? args.summary],
             ["url", args.url],
             ["calendar_event_tags", args.calendarEventTags ?? ""],
             ["website", args.website],
@@ -2839,9 +2860,13 @@ export class Client {
             tags.push(["currency", args.currency]);
         }
 
+        if (link) {
+            tags.push(...link.tags);
+        }
+
         const event = await prepareNostrEvent(signer, {
             kind: NostrKind.Calendar_Time,
-            content: args.description,
+            content: link?.description ?? args.description,
             tags,
         });
 
@@ -3222,12 +3247,7 @@ export class Client {
      * Checks the availability of a NIP05 address on a given domain.
      */
     checkUsernameAvailability = async (userName: string) => {
-        let domain;
-        if (this.rest_api_url.host == "api-dev.satlantis.io") {
-            domain = "https://dev.satlantis.io";
-        } else {
-            domain = "https://www.satlantis.io";
-        }
+        const domain = webAppOrigin(this.rest_api_url);
         const response = await getPubkeyByNip05({ domain, name: userName });
         if (response instanceof Error) {
             return response;
