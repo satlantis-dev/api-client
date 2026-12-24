@@ -140,6 +140,28 @@ export function* parseContent(content: string): Iterable<ContentItem> {
     }
 }
 
+/**
+ * Drops the punctuation that ends a sentence rather than the url ("see https://x.com/a.").
+ * A closing bracket stays when it was opened in the url: https://en.wikipedia.org/wiki/Foo_(bar)
+ */
+function trimUrlEnd(url: string): string {
+    let end = url.length;
+    while (end > 0) {
+        const last = url[end - 1];
+        if (last === ")" || last === "]") {
+            const open = last === ")" ? "(" : "[";
+            const kept = url.slice(0, end);
+            if (kept.split(open).length >= kept.split(last).length) break;
+        } else if (!".,!?;:".includes(last)) {
+            break;
+        }
+        end--;
+    }
+    const trimmed = url.slice(0, end);
+    // Nothing but the scheme left: keep the text as it was.
+    return /^https?:\/\/$/.test(trimmed) ? url : trimmed;
+}
+
 function match_first(content: string) {
     if (content.length === 0) {
         return;
@@ -170,7 +192,8 @@ function match_first(content: string) {
             continue;
         }
         const start = matched.index;
-        const end = matched.index + matched[0].length;
+        const text = r.name === "url" ? trimUrlEnd(matched[0]) : matched[0];
+        const end = start + text.length;
 
         // Return the matching string with the maximum length
         if (first_match == undefined) {

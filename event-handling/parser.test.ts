@@ -348,3 +348,23 @@ Deno.test("inline parse", async (t) => {
         });
     }
 });
+
+Deno.test("url trailing punctuation", async (t) => {
+    const data: [input: string, url: string, rest: string][] = [
+        ["https://x.com.", "https://x.com", "."],
+        ["https://x.com/a?b=1, then", "https://x.com/a?b=1", ", then"],
+        ["https://x.com/a.jpg!?", "https://x.com/a.jpg", "!?"],
+        ["https://x.com/a).", "https://x.com/a", ")."],
+        ["https://x.com/Foo_(bar)", "https://x.com/Foo_(bar)", ""],
+        ["https://x.com/Foo_(bar)).", "https://x.com/Foo_(bar)", ")."],
+        ["https://x.com/a/", "https://x.com/a/", ""],
+        ["https://...", "https://...", ""],
+    ];
+    for (const [input, url, rest] of data) {
+        await t.step(input, () => {
+            const expected: ContentItem[] = [{ type: "url", text: url }];
+            if (rest) expected.push({ type: "raw", text: rest });
+            assertEquals(Array.from(parseContent(input)), expected);
+        });
+    }
+});
