@@ -6,6 +6,7 @@ Deno.test("currencyMinorUnits", () => {
     assertEquals(currencyMinorUnits(OrderCurrency.EUR), 100);
     assertEquals(currencyMinorUnits(OrderCurrency.PYG), 1);
     assertEquals(currencyMinorUnits("pyg"), 1);
+    assertEquals(currencyMinorUnits(OrderCurrency.MXN), 100);
     assertEquals(currencyMinorUnits("JPY"), 1);
     assertEquals(currencyMinorUnits(null), 100);
     assertEquals(currencyMinorUnits(undefined), 100);
