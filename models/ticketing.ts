@@ -12,6 +12,7 @@ export enum OrderCurrency {
     AUD = "AUD",
     NZD = "NZD",
     PYG = "PYG", // zero-decimal: amounts are whole guaraníes
+    MXN = "MXN",
 }
 
 /**
