@@ -15,12 +15,44 @@ export enum OrderCurrency {
     MXN = "MXN",
 }
 
+export type FiatCurrency = Exclude<OrderCurrency, OrderCurrency.BTC>;
+
+/**
+ * The supported fiat currencies, in the order pickers show them. Mirrors FiatCurrencies in the
+ * models repo (payment.go): keep the two in sync when a currency is added. BTC is not listed, its
+ * amounts are in sats.
+ */
+export const FIAT_CURRENCY_INFO: Readonly<
+    Record<FiatCurrency, {
+        /** API units in one unit of the currency: 100 (cents), or 1 for a zero-decimal currency. */
+        minorUnits: 1 | 100;
+        /** Stripe's minimum card charge in API units; null when no Stripe account settles in it. */
+        cardMinimum: number | null;
+    }>
+> = {
+    [OrderCurrency.USD]: { minorUnits: 100, cardMinimum: 50 },
+    [OrderCurrency.EUR]: { minorUnits: 100, cardMinimum: 50 },
+    [OrderCurrency.CAD]: { minorUnits: 100, cardMinimum: 50 },
+    [OrderCurrency.AUD]: { minorUnits: 100, cardMinimum: 50 },
+    [OrderCurrency.GBP]: { minorUnits: 100, cardMinimum: 30 },
+    [OrderCurrency.NZD]: { minorUnits: 100, cardMinimum: 50 },
+    [OrderCurrency.PYG]: { minorUnits: 1, cardMinimum: null },
+    [OrderCurrency.MXN]: { minorUnits: 100, cardMinimum: 1000 },
+};
+
+export const FIAT_CURRENCIES = Object.keys(FIAT_CURRENCY_INFO) as FiatCurrency[];
+
 /**
  * Fiat currencies with no minor unit: the API stores and charges them in whole units
- * (PYG 50000 is ₲50,000) instead of hundredths. Mirrors util.CurrencyMinorUnits in the api,
- * so keep the two in sync when a currency is added.
+ * (PYG 50000 is ₲50,000) instead of hundredths. JPY, KRW and VND are not supported, but the api
+ * reads them as whole units too.
  */
-export const ZERO_DECIMAL_CURRENCIES: readonly string[] = ["JPY", "KRW", "VND", OrderCurrency.PYG];
+export const ZERO_DECIMAL_CURRENCIES: readonly string[] = [
+    "JPY",
+    "KRW",
+    "VND",
+    ...FIAT_CURRENCIES.filter((code) => FIAT_CURRENCY_INFO[code].minorUnits === 1),
+];
 
 /**
  * How many API units make one unit of a fiat currency: 1 for a zero-decimal currency, 100

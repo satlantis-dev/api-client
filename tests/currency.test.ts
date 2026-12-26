@@ -1,5 +1,10 @@
 import { assertEquals } from "@std/assert";
-import { currencyMinorUnits, OrderCurrency, ZERO_DECIMAL_CURRENCIES } from "../models/ticketing.ts";
+import {
+    currencyMinorUnits,
+    FIAT_CURRENCIES,
+    OrderCurrency,
+    ZERO_DECIMAL_CURRENCIES,
+} from "../models/ticketing.ts";
 
 Deno.test("currencyMinorUnits", () => {
     assertEquals(currencyMinorUnits(OrderCurrency.USD), 100);
@@ -15,4 +20,11 @@ Deno.test("currencyMinorUnits", () => {
 Deno.test("ZERO_DECIMAL_CURRENCIES includes PYG", () => {
     assertEquals(ZERO_DECIMAL_CURRENCIES.includes(OrderCurrency.PYG), true);
     assertEquals(ZERO_DECIMAL_CURRENCIES.includes(OrderCurrency.USD), false);
+});
+
+Deno.test("FIAT_CURRENCIES is every order currency but BTC", () => {
+    assertEquals(
+        [...FIAT_CURRENCIES].sort(),
+        Object.values(OrderCurrency).filter((code) => code !== OrderCurrency.BTC).sort(),
+    );
 });
