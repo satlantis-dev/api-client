@@ -3573,9 +3573,15 @@ export class Client {
         // (other clients' values, fields Satlantis doesn't edit, NIP-39 `i` tags). Satlantis' own
         // values only fill what the relays don't have, or everything when no relay answers.
         const latest = await this.getLatestKind0(signer.publicKey);
+        const latestContent = latest ? parseKind0Content(latest.content) : {};
+        const newNip05 = nip05ForNewUsername(metaData, stored, latestContent);
+        if (newNip05) {
+            metaData = { ...metaData, nip05: newNip05 };
+            changed.nip05 = newNip05;
+        }
         const kind0MetaData = {
             ...withoutEmptyValues({ ...metaData, name: handle, display_name: displayName }),
-            ...(latest ? parseKind0Content(latest.content) : {}),
+            ...latestContent,
             ...changed,
         };
         options?.onStage?.("signing");
@@ -4583,6 +4589,21 @@ function sameProfileValue(a: unknown, b: unknown) {
 
 function withoutEmptyValues(fields: Record<string, unknown>) {
     return Object.fromEntries(Object.entries(fields).filter(([, value]) => !isEmptyProfileValue(value)));
+}
+
+// Setting a username also gives the account username@satlantis.io, so nostr clients can show it as
+// verified. Not when it already has a NIP-05 (possibly from another provider), or when the save
+// leaves the username as it was.
+export function nip05ForNewUsername(
+    metaData: { username?: string; nip05?: string },
+    stored: { username?: string; nip05?: string },
+    latestKind0: Record<string, unknown>,
+): string | undefined {
+    const username = metaData.username?.trim();
+    if (!username || username === stored.username) return undefined;
+    const existing = [metaData.nip05, stored.nip05, latestKind0.nip05];
+    if (existing.some((nip05) => typeof nip05 === "string" && nip05.trim() !== "")) return undefined;
+    return `${username}@satlantis.io`;
 }
 
 function parseKind0Content(content: string): Record<string, unknown> {
