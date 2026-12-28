@@ -387,8 +387,9 @@ Deno.test("calendar events", async () => {
             fail(res.message);
         }
         assertNotEquals(res.postResult.id, 0);
+        // Not "accepted": every new event has a free ticket type, and going needs a ticket.
         const res2 = await client.postCalendarEventRSVP({
-            response: "accepted",
+            response: "tentative",
             calendarEvent: {
                 accountId: account.id,
                 dtag: getTags(res.event).d as string,
