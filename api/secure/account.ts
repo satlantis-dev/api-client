@@ -731,6 +731,37 @@ export const updateAccountEmail = (urlArg: URL, getJwt: func_GetJwt) => async (a
     );
 };
 
+/**
+ * The account's nsec, when the api holds it. Needs a recent proof of identity: `proofToken`, the
+ * token `verifyOTP` returns, or a session from a login in the last 15 minutes. Without one the api
+ * answers 403.
+ */
+export const getAccountPrivateKey =
+    (urlArg: URL, getJwt: func_GetJwt) => async (args: { proofToken?: string } = {}) => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/user/get-private-key`;
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+        headers.set("Content-Type", "application/json");
+        const response = await safeFetch(url, {
+            method: "POST",
+            body: JSON.stringify(args),
+            headers,
+        });
+        if (response instanceof Error) {
+            return response;
+        }
+        const res = await handleResponse<{ key: string }>(response);
+        if (res instanceof Error) {
+            return res;
+        }
+        return res.key;
+    };
+
 export const getUserActivities =
     (urlArg: URL, getJwt: func_GetJwt) => async (args: { page?: number; limit?: number }) => {
         const jwtToken = getJwt();
