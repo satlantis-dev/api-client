@@ -673,8 +673,18 @@ export function getUserFollowers(urlArg: URL, getJwt: func_GetJwt) {
 }
 
 // SAT-5092: set email on account (e.g. Nostr users) and trigger OTP verification.
+export type UpdateEmailArgs = {
+    email: string;
+    /**
+     * Needed to replace a verified email, else the api answers 403: the `token` returned in the last
+     * 15 minutes by verifyOTP (code sent to the current email) or by the Apple or Google login.
+     */
+    proofToken?: string;
+};
+
 // Uses PUT /secure/user/account/email with method:"otp" to send an OTP instead of the default link-in-email flow.
-export const setEmailAndSendOTP = (urlArg: URL, getJwt: func_GetJwt) => async (args: { email: string }) => {
+// Replacing a verified email needs `proofToken`: see UpdateEmailArgs.
+export const setEmailAndSendOTP = (urlArg: URL, getJwt: func_GetJwt) => async (args: UpdateEmailArgs) => {
     const jwtToken = getJwt();
     if (jwtToken == "") {
         return new Error("jwt token is empty");
@@ -686,7 +696,7 @@ export const setEmailAndSendOTP = (urlArg: URL, getJwt: func_GetJwt) => async (a
     headers.set("Content-Type", "application/json");
     const response = await safeFetch(url, {
         method: "PUT",
-        body: JSON.stringify({ email: args.email, method: "otp" }),
+        body: JSON.stringify({ email: args.email, method: "otp", proofToken: args.proofToken }),
         headers,
     });
     if (response instanceof Error) return response;
@@ -695,7 +705,7 @@ export const setEmailAndSendOTP = (urlArg: URL, getJwt: func_GetJwt) => async (a
     );
 };
 
-export const updateAccountEmail = (urlArg: URL, getJwt: func_GetJwt) => async (args: { email: string }) => {
+export const updateAccountEmail = (urlArg: URL, getJwt: func_GetJwt) => async (args: UpdateEmailArgs) => {
     const jwtToken = getJwt();
     if (jwtToken == "") {
         return new Error("jwt token is empty");
