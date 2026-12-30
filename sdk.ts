@@ -109,6 +109,7 @@ import {
     checkBlockStatus,
     deleteAccount,
     followTierZeroPlaces,
+    getAccountPrivateKey,
     getAccountsBySearch,
     getBlacklistedAccounts,
     getBlockedAccounts,
@@ -1024,6 +1025,7 @@ export class Client {
     resendEmailVerification: ReturnType<typeof resendEmailVerification>;
     setEmailAndSendOTP: ReturnType<typeof setEmailAndSendOTP>;
     updateAccountEmail: ReturnType<typeof updateAccountEmail>;
+    getAccountPrivateKey: ReturnType<typeof getAccountPrivateKey>;
     verifyEmail: ReturnType<typeof verifyEmail>;
     sendOTP: ReturnType<typeof sendOTP>;
     verifyOTP: ReturnType<typeof verifyOTP>;
@@ -1943,6 +1945,7 @@ export class Client {
         );
         this.setEmailAndSendOTP = setEmailAndSendOTP(this.rest_api_url, getJwt);
         this.updateAccountEmail = updateAccountEmail(this.rest_api_url, getJwt);
+        this.getAccountPrivateKey = getAccountPrivateKey(this.rest_api_url, getJwt);
         this.verifyEmail = verifyEmail(this.rest_api_url);
         this.createInterests = createInterests(this.rest_api_url, this.getJwt);
         this.getAccountInterests = getAccountInterests(this.rest_api_url);
