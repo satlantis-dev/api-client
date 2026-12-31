@@ -35,6 +35,8 @@ export type Community = {
     sampleMembers: SearchAccountDTO[]; // a sample top-N subset (ranked by follower count)
     /** GET /communities/{id} only: the owner's plan allows embedding the membership checkout on another site (Pro). */
     membershipEmbedEnabled?: boolean;
+    /** GET /communities/{id} only: page titles and link previews carry the community's name instead of Satlantis' (Pro). */
+    brandedPages?: boolean;
     logo?: string;
     whopId?: string;
     // Curated by Satlantis staff via mark/unmarkCommunityAsFeatured; drives the
