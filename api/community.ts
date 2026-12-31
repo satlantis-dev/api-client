@@ -1066,7 +1066,7 @@ const newsletterSubscriptionRequest =
 /** Returns what an unsubscribe link is for and whether the person still gets the newsletters. */
 export const getNewsletterSubscription = newsletterSubscriptionRequest("GET");
 
-/** Opts the person out of the community's newsletters. */
+/** Opts the person out of the community's newsletters. 403 for an admin of the community. */
 export const unsubscribeFromNewsletter = newsletterSubscriptionRequest("POST");
 
 /** Undoes unsubscribeFromNewsletter. */
@@ -1078,7 +1078,8 @@ export type SetNewsletterSubscriptionArgs = {
 };
 
 // setNewsletterSubscription turns a community's newsletters on or off for the
-// signed-in member. 400 without a verified email.
+// signed-in member. 400 without a verified email, 403 when an admin of the
+// community turns them off.
 export const setNewsletterSubscription =
     (urlArg: URL, getJwt: func_GetJwt) => async (args: SetNewsletterSubscriptionArgs) => {
         const jwtToken = getJwt();

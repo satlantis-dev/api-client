@@ -215,6 +215,8 @@ export interface NewsletterSubscription {
     communityName: string;
     // Whether the person still gets the community's newsletters.
     subscribed: boolean;
+    // Whether they are an admin of the community: unsubscribing is refused with a 403.
+    isAdmin?: boolean;
 }
 
 // How a newsletter reached one member by email (GET .../newsletters/{id}/deliveries, community admins only).
