@@ -4595,8 +4595,9 @@ function withoutEmptyValues(fields: Record<string, unknown>) {
 }
 
 // Setting a username also gives the account username@satlantis.io, so nostr clients can show it as
-// verified. Not when it already has a NIP-05 (possibly from another provider), or when the save
-// leaves the username as it was.
+// verified. It replaces an older Satlantis address, which stops resolving to the account (and may
+// later resolve to someone else). Not when the account has a NIP-05 from another provider, or when
+// the save leaves the username as it was.
 export function nip05ForNewUsername(
     metaData: { username?: string; nip05?: string },
     stored: { username?: string; nip05?: string },
@@ -4605,8 +4606,13 @@ export function nip05ForNewUsername(
     const username = metaData.username?.trim();
     if (!username || username === stored.username) return undefined;
     const existing = [metaData.nip05, stored.nip05, latestKind0.nip05];
-    if (existing.some((nip05) => typeof nip05 === "string" && nip05.trim() !== "")) return undefined;
+    if (existing.some(isOtherProviderNip05)) return undefined;
     return `${username}@satlantis.io`;
+}
+
+function isOtherProviderNip05(nip05: unknown) {
+    if (typeof nip05 !== "string" || nip05.trim() === "") return false;
+    return !nip05.trim().toLowerCase().endsWith("@satlantis.io");
 }
 
 function parseKind0Content(content: string): Record<string, unknown> {
