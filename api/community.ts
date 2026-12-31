@@ -32,6 +32,7 @@ import type {
     FontStyleSlug,
     NewsletterAudienceReach,
     NewsletterRecipientDelivery,
+    NewsletterSubscription,
     UserCommunity,
     UserCommunityMembershipPaymentsResponse,
 } from "../models/community.ts";
@@ -1047,6 +1048,58 @@ async (args: SetCommunityNewsletterMemberViewArgs) => {
     }
     return handleResponse<CommunityNewsletter>(response);
 };
+
+const newsletterSubscriptionRequest =
+    (method: "GET" | "POST" | "DELETE") => (urlArg: URL) => async (args: { token: string }) => {
+        const url = copyURL(urlArg);
+        url.pathname = `/newsletters/unsubscribe/${encodeURIComponent(args.token)}`;
+        const response = await safeFetch(url, { method });
+        if (response instanceof Error) {
+            return response;
+        }
+        return handleResponse<NewsletterSubscription>(response);
+    };
+
+// A newsletter email's personal unsubscribe link: no sign-in, the token covers one community's
+// newsletters. 404 for a bad link.
+
+/** Returns what an unsubscribe link is for and whether the person still gets the newsletters. */
+export const getNewsletterSubscription = newsletterSubscriptionRequest("GET");
+
+/** Opts the person out of the community's newsletters. */
+export const unsubscribeFromNewsletter = newsletterSubscriptionRequest("POST");
+
+/** Undoes unsubscribeFromNewsletter. */
+export const resubscribeToNewsletter = newsletterSubscriptionRequest("DELETE");
+
+export type SetNewsletterSubscriptionArgs = {
+    communityId: number;
+    subscribed: boolean;
+};
+
+// setNewsletterSubscription turns a community's newsletters on or off for the
+// signed-in member. 400 without a verified email.
+export const setNewsletterSubscription =
+    (urlArg: URL, getJwt: func_GetJwt) => async (args: SetNewsletterSubscriptionArgs) => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/communities/${args.communityId}/newsletters/subscription`;
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+        headers.set("Content-Type", "application/json");
+        const response = await safeFetch(url, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({ subscribed: args.subscribed }),
+        });
+        if (response instanceof Error) {
+            return response;
+        }
+        return handleResponse<NewsletterSubscription>(response);
+    };
 
 export type GetCommunityNewslettersArgs = {
     communityId: number;

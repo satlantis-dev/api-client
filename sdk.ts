@@ -551,6 +551,7 @@ import {
     getMembershipSubscriptionRefundFeeEstimation,
     getNearbyCommunities,
     getNewestCommunities,
+    getNewsletterSubscription,
     getPublicCommunityAdmins,
     getUserCommunities,
     getUserCommunityMembershipPayments,
@@ -578,9 +579,11 @@ import {
     removeCommunityGalleryImage,
     removeMembersFromCommunity,
     renewPastDueMembershipSubscription,
+    resubscribeToNewsletter,
     searchCommunities,
     sendCommunityNewsletter,
     setCommunityNewsletterMemberView,
+    setNewsletterSubscription,
     startMembershipSubscriptionCardSetup,
     startMembershipSubscriptionLightningInvoice,
     startMembershipSubscriptionOfflinePayment,
@@ -590,6 +593,7 @@ import {
     unbanCommunityMember,
     unlinkCalendarFromCommunity,
     unmarkCommunityAsFeatured,
+    unsubscribeFromNewsletter,
     updateCommunity,
     updateCommunityGalleryImageRank,
     updateCommunityListing,
@@ -1287,6 +1291,10 @@ export class Client {
     getCommunityNewsletterDeliveries: ReturnType<typeof getCommunityNewsletterDeliveries>;
     getCommunityNewsletterAudienceReach: ReturnType<typeof getCommunityNewsletterAudienceReach>;
     setCommunityNewsletterMemberView: ReturnType<typeof setCommunityNewsletterMemberView>;
+    getNewsletterSubscription: ReturnType<typeof getNewsletterSubscription>;
+    unsubscribeFromNewsletter: ReturnType<typeof unsubscribeFromNewsletter>;
+    resubscribeToNewsletter: ReturnType<typeof resubscribeToNewsletter>;
+    setNewsletterSubscription: ReturnType<typeof setNewsletterSubscription>;
     getCommunityNewsletters: ReturnType<
         typeof getCommunityNewsletters
     >;
@@ -2245,6 +2253,10 @@ export class Client {
             rest_api_url,
             getJwt,
         );
+        this.getNewsletterSubscription = getNewsletterSubscription(rest_api_url);
+        this.unsubscribeFromNewsletter = unsubscribeFromNewsletter(rest_api_url);
+        this.resubscribeToNewsletter = resubscribeToNewsletter(rest_api_url);
+        this.setNewsletterSubscription = setNewsletterSubscription(rest_api_url, getJwt);
         this.getCommunityNewsletters = getCommunityNewsletters(
             rest_api_url,
             getJwt,

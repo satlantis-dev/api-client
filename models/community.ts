@@ -209,6 +209,14 @@ export interface NewsletterAudienceReach {
     admins: NewsletterAudienceSegmentReach;
 }
 
+// What a newsletter's personal unsubscribe link is for (GET /newsletters/unsubscribe/{token}).
+export interface NewsletterSubscription {
+    communityId: number;
+    communityName: string;
+    // Whether the person still gets the community's newsletters.
+    subscribed: boolean;
+}
+
 // How a newsletter reached one member by email (GET .../newsletters/{id}/deliveries, community admins only).
 export interface NewsletterRecipientDelivery {
     account: PublicAccount;
@@ -259,6 +267,8 @@ export type CommunityMember = {
     adminInvitationDeclinedAt?: string | null;
     isInvited?: boolean | null;
     engagementStage?: CommunityMemberEngagementStage;
+    // When they opted out of the community's newsletters; absent while they get them.
+    newsletterUnsubscribedAt?: string | null;
     // Admin-only annotations, editable through
     // `updateCommunityMemberAdminFields`. Stripped from every self-service
     // response, so they only ever arrive on admin listings and detail reads.
