@@ -103,6 +103,8 @@ export interface PublicEventSurvey {
     /** The guest's own answers: final once answered, otherwise ratings picked from the email. */
     answers?: SurveyAnswer[];
     respondedAt?: string;
+    /** The page title leaves out Satlantis' name: the event is on the calendar of a Pro owner's community. */
+    brandedPages?: boolean;
 }
 
 /** Body of creating or editing a survey draft. */
