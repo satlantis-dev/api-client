@@ -1212,6 +1212,85 @@ async (args: {
     return handleResponse<Note>(response);
 };
 
+// Owner or platform admin only; the new owner must be an accepted admin co-host. Use the client's
+// transferCalendarEventOwnership, which also signs the cancellation. Responds 204 with no body,
+// so handleResponse yields {}.
+export const putCalendarEventOwner = (urlArg: URL, getJwt: () => string) =>
+async (args: {
+    eventId: number;
+    /** Account of the new owner. */
+    accountId: number;
+    /** The owner's signed deletion request of the event on Nostr. */
+    event?: NostrEvent;
+}) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/events/${args.eventId}/owner`;
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+    headers.set("Content-Type", "application/json");
+    const response = await safeFetch(url, {
+        method: "PUT",
+        body: JSON.stringify({ accountId: args.accountId, event: args.event }),
+        headers,
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse(response);
+};
+
+/** An event as the api wants it signed: anything changed in it makes the signed version refused. */
+export type NostrEventDraft = {
+    kind: number;
+    content: string;
+    tags: string[][];
+};
+
+// Event owner only.
+export const getCalendarEventNostrDraft =
+    (urlArg: URL, getJwt: () => string) => async (args: { eventId: number }) => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/events/${args.eventId}/nostr`;
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+        const response = await safeFetch(url, { method: "GET", headers });
+        if (response instanceof Error) {
+            return response;
+        }
+        return handleResponse<NostrEventDraft>(response);
+    };
+
+// Event owner only. Responds 204 with no body, so handleResponse yields {}.
+export const putCalendarEventNostrVersion =
+    (urlArg: URL, getJwt: () => string) => async (args: { eventId: number; event: NostrEvent }) => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/events/${args.eventId}/nostr`;
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+        headers.set("Content-Type", "application/json");
+        const response = await safeFetch(url, {
+            method: "PUT",
+            body: JSON.stringify(args.event),
+            headers,
+        });
+        if (response instanceof Error) {
+            return response;
+        }
+        return handleResponse(response);
+    };
+
 export const republishAnnouncement = (urlArg: URL, getJwt: () => string) =>
 async (args: {
     calendarEventId: number;
