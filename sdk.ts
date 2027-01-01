@@ -203,6 +203,7 @@ import {
     getCalendarEventCohosts,
     getCalendarEventDraftById,
     getCalendarEventDrafts,
+    getCalendarEventNostrDraft,
     getCalendarEventSpeakers,
     getCalendarsByAccount,
     getCalendarsRandomized,
@@ -235,6 +236,8 @@ import {
     postEventDiscussionReaction,
     postPlaceCalendarEvent,
     putAnnouncementContent as putAnnouncementContent,
+    putCalendarEventNostrVersion,
+    putCalendarEventOwner,
     putEventDiscussionNote,
     putUpdateCalendarEvent,
     relistCalendarEvent,
@@ -711,6 +714,9 @@ export class Client {
     setAnnouncementDiscussion: ReturnType<typeof setAnnouncementDiscussion>;
     putAnnouncementContent: ReturnType<typeof putAnnouncementContent>;
     putEventDiscussionNote: ReturnType<typeof putEventDiscussionNote>;
+    getCalendarEventNostrDraft: ReturnType<typeof getCalendarEventNostrDraft>;
+    putCalendarEventNostrVersion: ReturnType<typeof putCalendarEventNostrVersion>;
+    putCalendarEventOwner: ReturnType<typeof putCalendarEventOwner>;
     republishAnnouncement: ReturnType<typeof republishAnnouncement>;
     postCalendarEventNote: ReturnType<typeof postCalendarEventNote>;
     postEventDiscussionReaction: ReturnType<typeof postEventDiscussionReaction>;
@@ -1514,6 +1520,9 @@ export class Client {
         this.setAnnouncementDiscussion = setAnnouncementDiscussion(rest_api_url, getJwt);
         this.putAnnouncementContent = putAnnouncementContent(rest_api_url, getJwt);
         this.putEventDiscussionNote = putEventDiscussionNote(rest_api_url, getJwt);
+        this.getCalendarEventNostrDraft = getCalendarEventNostrDraft(rest_api_url, getJwt);
+        this.putCalendarEventNostrVersion = putCalendarEventNostrVersion(rest_api_url, getJwt);
+        this.putCalendarEventOwner = putCalendarEventOwner(rest_api_url, getJwt);
         this.republishAnnouncement = republishAnnouncement(rest_api_url, getJwt);
         this.sendAnnouncementPreview = sendAnnouncementPreview(
             rest_api_url,
@@ -3147,6 +3156,68 @@ export class Client {
             return event;
         }
         return this.putEventDiscussionNote({ eventId: args.eventId, noteId: args.note.id, event });
+    };
+
+    /**
+     * Makes an accepted admin co-host the event's owner. On Nostr the event belongs to the key that
+     * signed it, so its owner also signs the cancellation of their copy there, and the new owner
+     * publishes their own: the api does when it keeps their key, else see publishCalendarEventAsOwner.
+     */
+    transferCalendarEventOwnership = async (args: {
+        event: { id: number; nostrId: string } & CalendarEventAddressFields;
+        /** Account of the new owner. */
+        accountId: number;
+        /** Whether the caller is the event's owner; a platform admin can't sign for them. */
+        isOwner: boolean;
+    }) => {
+        let cancellation: NostrEvent | undefined;
+        if (args.isOwner) {
+            const signer = await this.getNostrSigner();
+            if (signer instanceof Error) {
+                return signer;
+            }
+            // Otherwise the copy on Nostr isn't theirs: they never published theirs after an earlier transfer.
+            if (args.event.nostrId && signer.publicKey.hex === args.event.pubkey) {
+                const event = await prepareNostrEvent(signer, {
+                    kind: NostrKind.DELETE,
+                    tags: [["e", args.event.nostrId], ...calendarEventAddressTags(args.event)],
+                    content: "",
+                });
+                if (event instanceof Error) {
+                    return event;
+                }
+                cancellation = event;
+            }
+        }
+        return this.putCalendarEventOwner({
+            eventId: args.event.id,
+            accountId: args.accountId,
+            event: cancellation,
+        });
+    };
+
+    /**
+     * Signs and publishes the event to Nostr as its owner. Needed after a transfer to an owner who
+     * signs with their own key: until then the event's `pubkey` is the previous owner's.
+     */
+    publishCalendarEventAsOwner = async (args: { eventId: number }) => {
+        const signer = await this.getNostrSigner();
+        if (signer instanceof Error) {
+            return signer;
+        }
+        const draft = await this.getCalendarEventNostrDraft(args);
+        if (draft instanceof Error) {
+            return draft;
+        }
+        const event = await prepareNostrEvent(signer, {
+            kind: draft.kind as NostrKind,
+            content: draft.content,
+            tags: draft.tags as Tag[],
+        });
+        if (event instanceof Error) {
+            return event;
+        }
+        return this.putCalendarEventNostrVersion({ eventId: args.eventId, event });
     };
 
     deleteCalendarEvent = async (args: {
