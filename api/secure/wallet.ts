@@ -331,14 +331,13 @@ export const getWalletExchangeRate =
         return response instanceof Error ? response : handleResponse<ExchangeRateResponse>(response);
     };
 
-// --- Lightning Contacts ---
+// --- Contacts ---
 
 /**
- * The Satlantis account a contact resolves to when its lightning address belongs
- * to a Satlantis wallet. Field casing mirrors the backend JSON exactly — note
+ * The Satlantis account a contact is linked to. Field casing mirrors the backend JSON exactly — note
  * `display_name` is snake_case while `npub` / `pubKey` are camelCase.
  */
-export interface LightningContactAccount {
+export interface ContactAccount {
     id: number;
     username: string;
     display_name: string;
@@ -349,25 +348,102 @@ export interface LightningContactAccount {
     pubKey: string;
 }
 
-export interface LightningContactDTO {
+/** A person saved to the address book: an account, a Lightning address, or both. */
+export interface ContactDTO {
     id: number;
     name: string;
-    lightningAddress: string;
-    /** Set by the backend when the lightning address belongs to a Satlantis wallet. */
+    /** Where to pay the contact now. Missing when it can't be paid. */
+    lightningAddress?: string;
+    /** The contact's account, when it has one. */
     contactAccountId?: number;
-    /** Preloaded mini profile of the linked Satlantis account, when one exists. */
-    contactAccount?: LightningContactAccount;
+    /** Mini profile of that account. */
+    contactAccount?: ContactAccount;
     metadata?: Record<string, unknown>;
     createdAt: string;
     updatedAt: string;
 }
 
-export interface LightningContactPayload {
+/** `lightningAddress` or `contactAccountId` is required. */
+export interface ContactPayload {
     name: string;
-    lightningAddress: string;
+    lightningAddress?: string;
+    /** Ignored on update. */
+    contactAccountId?: number;
+    /** An `npub` in it links the contact to that account. */
     metadata?: Record<string, unknown>;
 }
 
+/** All the user's contacts, including those that can't be paid. */
+export const getContacts = (urlArg: URL, getJwt: func_GetJwt) => async (): Promise<ContactDTO[] | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/user/contacts`;
+    const response = await safeFetch(url, {
+        method: "GET",
+        headers: getHeaders(getJwt),
+    });
+    return response instanceof Error ? response : handleResponse<ContactDTO[]>(response);
+};
+
+/** A 409 means this person, or this address, is already a contact. */
+export const createContact = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    payload: ContactPayload,
+): Promise<ContactDTO | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/user/contacts`;
+    const response = await safeFetch(url, {
+        method: "POST",
+        headers: getHeaders(getJwt),
+        body: JSON.stringify(payload),
+    });
+    return response instanceof Error ? response : handleResponse<ContactDTO>(response);
+};
+
+export const getContact =
+    (urlArg: URL, getJwt: func_GetJwt) => async (id: number): Promise<ContactDTO | Error> => {
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/user/contacts/${id}`;
+        const response = await safeFetch(url, {
+            method: "GET",
+            headers: getHeaders(getJwt),
+        });
+        return response instanceof Error ? response : handleResponse<ContactDTO>(response);
+    };
+
+export const updateContact = (urlArg: URL, getJwt: func_GetJwt) =>
+async (
+    id: number,
+    payload: ContactPayload,
+): Promise<ContactDTO | Error> => {
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/user/contacts/${id}`;
+    const response = await safeFetch(url, {
+        method: "PUT",
+        headers: getHeaders(getJwt),
+        body: JSON.stringify(payload),
+    });
+    return response instanceof Error ? response : handleResponse<ContactDTO>(response);
+};
+
+export const deleteContact =
+    (urlArg: URL, getJwt: func_GetJwt) => async (id: number): Promise<{ message: string } | Error> => {
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/user/contacts/${id}`;
+        const response = await safeFetch(url, {
+            method: "DELETE",
+            headers: getHeaders(getJwt),
+        });
+        return response instanceof Error ? response : handleResponse<{ message: string }>(response);
+    };
+
+/** @deprecated Use ContactAccount. Kept for mobile-app. */
+export type LightningContactAccount = ContactAccount;
+/** @deprecated Use ContactDTO. Kept for mobile-app. */
+export type LightningContactDTO = ContactDTO & { lightningAddress: string };
+/** @deprecated Use ContactPayload. Kept for mobile-app. */
+export type LightningContactPayload = ContactPayload & { lightningAddress: string };
+
+/** @deprecated Use getContacts. Only the contacts that can be paid. Kept for mobile-app. */
 export const getLightningContacts =
     (urlArg: URL, getJwt: func_GetJwt) => async (): Promise<LightningContactDTO[] | Error> => {
         const url = copyURL(urlArg);
@@ -377,55 +453,4 @@ export const getLightningContacts =
             headers: getHeaders(getJwt),
         });
         return response instanceof Error ? response : handleResponse<LightningContactDTO[]>(response);
-    };
-
-export const createLightningContact = (urlArg: URL, getJwt: func_GetJwt) =>
-async (
-    payload: LightningContactPayload,
-): Promise<LightningContactDTO | Error> => {
-    const url = copyURL(urlArg);
-    url.pathname = `/secure/wallet/contacts`;
-    const response = await safeFetch(url, {
-        method: "POST",
-        headers: getHeaders(getJwt),
-        body: JSON.stringify(payload),
-    });
-    return response instanceof Error ? response : handleResponse<LightningContactDTO>(response);
-};
-
-export const getLightningContact =
-    (urlArg: URL, getJwt: func_GetJwt) => async (id: number): Promise<LightningContactDTO | Error> => {
-        const url = copyURL(urlArg);
-        url.pathname = `/secure/wallet/contacts/${id}`;
-        const response = await safeFetch(url, {
-            method: "GET",
-            headers: getHeaders(getJwt),
-        });
-        return response instanceof Error ? response : handleResponse<LightningContactDTO>(response);
-    };
-
-export const updateLightningContact = (urlArg: URL, getJwt: func_GetJwt) =>
-async (
-    id: number,
-    payload: LightningContactPayload,
-): Promise<LightningContactDTO | Error> => {
-    const url = copyURL(urlArg);
-    url.pathname = `/secure/wallet/contacts/${id}`;
-    const response = await safeFetch(url, {
-        method: "PUT",
-        headers: getHeaders(getJwt),
-        body: JSON.stringify(payload),
-    });
-    return response instanceof Error ? response : handleResponse<LightningContactDTO>(response);
-};
-
-export const deleteLightningContact =
-    (urlArg: URL, getJwt: func_GetJwt) => async (id: number): Promise<{ message: string } | Error> => {
-        const url = copyURL(urlArg);
-        url.pathname = `/secure/wallet/contacts/${id}`;
-        const response = await safeFetch(url, {
-            method: "DELETE",
-            headers: getHeaders(getJwt),
-        });
-        return response instanceof Error ? response : handleResponse<{ message: string }>(response);
     };

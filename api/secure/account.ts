@@ -511,11 +511,6 @@ async (
         signal: AbortSignal;
     },
 ) => {
-    const jwtToken = getJwt();
-    if (jwtToken == "") {
-        return new Error("jwt token is empty");
-    }
-
     const url = copyURL(urlArg);
     // https://linear.app/sat-lantis/issue/SAT-2947/be-support-for-user-search-without-being-signed-in#comment-ae0e0a82
     url.pathname = `/accounts`;
@@ -541,8 +536,12 @@ async (
         url.searchParams.set("as_host", "true");
     }
 
+    // Signed out, the search works too, without the caller's own people first.
     const headers = new Headers();
-    headers.set("Authorization", `Bearer ${jwtToken}`);
+    const jwtToken = getJwt();
+    if (jwtToken !== "") {
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+    }
 
     const response = await safeFetch(url, {
         method: "GET",
