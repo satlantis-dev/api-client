@@ -24,3 +24,20 @@ Deno.test("getAccountsBySearch: the host context is sent only when given", async
         "?username=ann&as_host=true",
     ]);
 });
+
+Deno.test("getAccountsBySearch: works signed out, without an Authorization header", async () => {
+    const original = globalThis.fetch;
+    const seen: (string | null)[] = [];
+    globalThis.fetch = (_input: RequestInfo | URL, init?: RequestInit) => {
+        seen.push(new Headers(init?.headers).get("Authorization"));
+        return Promise.resolve(new Response("[]"));
+    };
+    try {
+        for (const token of ["", "token"]) {
+            await getAccountsBySearch(new URL("https://api.example.com"), () => token)({ username: "ann" });
+        }
+    } finally {
+        globalThis.fetch = original;
+    }
+    assertEquals(seen, [null, "Bearer token"]);
+});

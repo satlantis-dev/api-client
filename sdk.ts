@@ -444,19 +444,22 @@ import {
 
 import {
     checkLightningAddress,
-    createLightningContact,
+    createContact,
     createReceiveInvoice,
     decodeInvoice,
-    deleteLightningContact,
+    deleteContact,
     estimatePaymentFee,
-    getLightningContact,
+    getContact,
+    getContacts,
     getLightningContacts,
     getTransactionDetails,
     getTransactionHistory,
     getWallet,
     getWalletExchangeRate,
+    type LightningContactDTO,
+    type LightningContactPayload,
     sendPayment,
-    updateLightningContact,
+    updateContact,
 } from "./api/secure/wallet.ts";
 import {
     bulkSendEventPayment,
@@ -954,11 +957,21 @@ export class Client {
     getTransactionDetails: ReturnType<typeof getTransactionDetails>;
     decodeInvoice: ReturnType<typeof decodeInvoice>;
     getWalletExchangeRate: ReturnType<typeof getWalletExchangeRate>;
+    getContacts: ReturnType<typeof getContacts>;
+    createContact: ReturnType<typeof createContact>;
+    getContact: ReturnType<typeof getContact>;
+    updateContact: ReturnType<typeof updateContact>;
+    deleteContact: ReturnType<typeof deleteContact>;
+    /** @deprecated Use getContacts. Only those that can be paid. Kept for mobile-app, like the four below. */
     getLightningContacts: ReturnType<typeof getLightningContacts>;
-    createLightningContact: ReturnType<typeof createLightningContact>;
-    getLightningContact: ReturnType<typeof getLightningContact>;
-    updateLightningContact: ReturnType<typeof updateLightningContact>;
-    deleteLightningContact: ReturnType<typeof deleteLightningContact>;
+    /** @deprecated Use createContact. */
+    createLightningContact: (payload: LightningContactPayload) => Promise<LightningContactDTO | Error>;
+    /** @deprecated Use getContact. */
+    getLightningContact: ReturnType<typeof getContact>;
+    /** @deprecated Use updateContact. */
+    updateLightningContact: ReturnType<typeof updateContact>;
+    /** @deprecated Use deleteContact. */
+    deleteLightningContact: ReturnType<typeof deleteContact>;
 
     // Event Wallet
     getEventWallets: ReturnType<typeof getEventWallets>;
@@ -1823,11 +1836,17 @@ export class Client {
         this.getTransactionDetails = getTransactionDetails(rest_api_url, getJwt);
         this.decodeInvoice = decodeInvoice(rest_api_url, getJwt);
         this.getWalletExchangeRate = getWalletExchangeRate(rest_api_url, getJwt);
+        this.getContacts = getContacts(rest_api_url, getJwt);
+        this.createContact = createContact(rest_api_url, getJwt);
+        this.getContact = getContact(rest_api_url, getJwt);
+        this.updateContact = updateContact(rest_api_url, getJwt);
+        this.deleteContact = deleteContact(rest_api_url, getJwt);
         this.getLightningContacts = getLightningContacts(rest_api_url, getJwt);
-        this.createLightningContact = createLightningContact(rest_api_url, getJwt);
-        this.getLightningContact = getLightningContact(rest_api_url, getJwt);
-        this.updateLightningContact = updateLightningContact(rest_api_url, getJwt);
-        this.deleteLightningContact = deleteLightningContact(rest_api_url, getJwt);
+        // Created with an address, so the contact comes back with one.
+        this.createLightningContact = this.createContact as typeof this.createLightningContact;
+        this.getLightningContact = this.getContact;
+        this.updateLightningContact = this.updateContact;
+        this.deleteLightningContact = this.deleteContact;
 
         // Event Wallet
         this.getEventWallets = getEventWallets(rest_api_url, getJwt);
