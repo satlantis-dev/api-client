@@ -1580,18 +1580,29 @@ export type GetCalendarsByAccountArgs = {
     npub: string;
 };
 
-export const getCalendarsByAccount = (urlArg: URL) => async (args: GetCalendarsByAccountArgs) => {
-    const url = copyURL(urlArg);
-    url.pathname = `/account/${args.npub}/calendars`;
+export const getCalendarsByAccount =
+    (urlArg: URL, getJwt: func_GetJwt) => async (args: GetCalendarsByAccountArgs) => {
+        const url = copyURL(urlArg);
+        url.pathname = `/account/${args.npub}/calendars`;
 
-    const response = await safeFetch(url);
+        // Optional auth: private calendars are only returned to permitted accounts
+        const headers = new Headers();
+        const jwtToken = getJwt();
+        if (jwtToken != "") {
+            headers.set("Authorization", `Bearer ${jwtToken}`);
+        }
 
-    if (response instanceof Error) {
-        return response;
-    }
+        const response = await safeFetch(url, {
+            method: "GET",
+            headers,
+        });
 
-    return handleResponse<CalendarDTO[]>(response);
-};
+        if (response instanceof Error) {
+            return response;
+        }
+
+        return handleResponse<CalendarDTO[]>(response);
+    };
 
 export type GetAccountCalendarSubscriptionsArgs = {
     npub: string;
