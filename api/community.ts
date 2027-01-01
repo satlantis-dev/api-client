@@ -610,6 +610,42 @@ async (args: UpdateCommunityListingArgs) => {
     return handleResponse(response);
 };
 
+export type TransferCommunityOwnershipArgs = {
+    communityId: number;
+    /** Account of the new owner; must be an active admin of the community. */
+    accountId: number;
+};
+
+// Owner or platform admin only. The previous owner stays on as an admin, the community
+// calendars they own move along, and the linked Stripe account stays linked. Responds 204
+// with no body, so handleResponse yields {}.
+export const transferCommunityOwnership = (
+    urlArg: URL,
+    getJwt: func_GetJwt,
+) =>
+async (args: TransferCommunityOwnershipArgs) => {
+    const jwtToken = getJwt();
+    if (jwtToken == "") {
+        return new Error("jwt token is empty");
+    }
+    const url = copyURL(urlArg);
+    url.pathname = `/secure/communities/${args.communityId}/owner`;
+
+    const headers = new Headers();
+    headers.set("Authorization", `Bearer ${jwtToken}`);
+    headers.set("Content-Type", "application/json");
+
+    const response = await safeFetch(url, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ accountId: args.accountId }),
+    });
+    if (response instanceof Error) {
+        return response;
+    }
+    return handleResponse(response);
+};
+
 export type RemoveCommunityAdminsArgs = {
     communityId: number;
     accountIds: number[];

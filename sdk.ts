@@ -590,6 +590,7 @@ import {
     startMembershipSubscriptionOnchainPayment,
     submitCommunityMembershipRequest,
     submitOfflineMembershipPayment,
+    transferCommunityOwnership,
     unbanCommunityMember,
     unlinkCalendarFromCommunity,
     unmarkCommunityAsFeatured,
@@ -1271,6 +1272,7 @@ export class Client {
     unlinkCalendarFromCommunity: ReturnType<typeof unlinkCalendarFromCommunity>;
     markCommunityAsFeatured: ReturnType<typeof markCommunityAsFeatured>;
     unmarkCommunityAsFeatured: ReturnType<typeof unmarkCommunityAsFeatured>;
+    transferCommunityOwnership: ReturnType<typeof transferCommunityOwnership>;
     updateCommunityListing: ReturnType<typeof updateCommunityListing>;
     addCommunityGalleryImage: ReturnType<typeof addCommunityGalleryImage>;
     updateCommunityGalleryImageRank: ReturnType<
@@ -2202,6 +2204,10 @@ export class Client {
             getJwt,
         );
         this.unmarkCommunityAsFeatured = unmarkCommunityAsFeatured(
+            rest_api_url,
+            getJwt,
+        );
+        this.transferCommunityOwnership = transferCommunityOwnership(
             rest_api_url,
             getJwt,
         );
