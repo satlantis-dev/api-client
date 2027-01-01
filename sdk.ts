@@ -1774,7 +1774,7 @@ export class Client {
         this.removeSpeakerFromCalendarEvent = removeSpeakerFromCalendarEvent(rest_api_url, getJwt);
         this.updateCalendarEventSpeaker = updateCalendarEventSpeaker(rest_api_url, getJwt);
         this.orderCalendarEventSpeakers = orderCalendarEventSpeakers(rest_api_url, getJwt);
-        this.getCalendarsByAccount = getCalendarsByAccount(rest_api_url);
+        this.getCalendarsByAccount = getCalendarsByAccount(rest_api_url, getJwt);
         this.getAccountCalendarSubscriptions = getAccountCalendarSubscriptions(rest_api_url);
         this.getUserCalendars = getUserCalendars(rest_api_url, getJwt);
         this.getEventsByAccount = getEventsByAccount(rest_api_url, getJwt);
