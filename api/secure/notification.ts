@@ -12,7 +12,7 @@ export type NotificationResponse = {
 export const getNotifications =
     (urlArg: URL, getJwt: func_GetJwt) => async (args: { page: number; limit: number }) => {
         const url = copyURL(urlArg);
-        url.pathname = `/secure/getNotifications`;
+        url.pathname = `/secure/user/notifications`;
         url.searchParams.set("page", String(args.page));
         url.searchParams.set("limit", String(args.limit));
 

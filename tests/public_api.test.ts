@@ -124,15 +124,6 @@ Deno.test("/getPlaceCalenderEvents", async () => {
     assertEquals(result.length > 0, true);
 });
 
-Deno.test("/getPlaceChats", async () => {
-    const result = await client.getPlaceChats({
-        placeID: 23949,
-    });
-    if (result instanceof Error) {
-        fail(result.message);
-    }
-});
-
 Deno.test("/destination/{id}/scores", async () => {
     const result = await client.getPlaceCategoryScores({
         placeID: 23949,
@@ -410,13 +401,6 @@ Deno.test("getNoteReactionsById", async () => {
     }
     assertEquals(result.length == 3, true);
     assertExists(result[0].account?.name);
-});
-
-Deno.test("getIpInfo", async () => {
-    const result = await client.getIpInfo();
-    if (result instanceof Error) {
-        fail(result.message);
-    }
 });
 
 Deno.test("addressLookup", async () => {

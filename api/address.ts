@@ -93,7 +93,7 @@ async (args: {
     address: string;
 }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/addressLookup`;
+    url.pathname = `/geo/address-lookup`;
     url.searchParams.set("address", args.address);
     const response = await safeFetch(url);
     if (response instanceof Error) {
@@ -111,7 +111,7 @@ async (args: {
     searchValue: string;
 }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/getCoordinatesByAddress`;
+    url.pathname = `/geo/coordinates/by-address`;
     url.searchParams.set("address", args.searchValue);
     const response = await safeFetch(url);
     if (response instanceof Error) {
@@ -137,7 +137,7 @@ async (args: {
     googleId: string;
 }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/getCoordinatesByGoogleId`;
+    url.pathname = `/geo/coordinates/by-google-id`;
 
     url.searchParams.set("googleId", args.googleId);
 

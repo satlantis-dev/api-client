@@ -9,7 +9,7 @@ export const getAccount =
     (urlArg: URL, getJwt: func_GetJwt) => async (args: { npub?: string; username?: string }) => {
         if (args.npub) {
             const url = copyURL(urlArg);
-            url.pathname = `/getAccount/${args.npub}`;
+            url.pathname = `/account/${args.npub}/full`;
             const jwtToken = getJwt();
             let headers;
             if (jwtToken !== "") {
@@ -25,7 +25,7 @@ export const getAccount =
             return handleResponse<Account>(response);
         } else if (args.username) {
             const url = copyURL(urlArg);
-            url.pathname = `/getAccount/${args.username}`;
+            url.pathname = `/account/${args.username}/full`;
             const response = await safeFetch(url);
             if (response instanceof Error) {
                 return response;
@@ -168,7 +168,7 @@ export const initiatePasswordReset = (urlArg: URL) => async (args: { username: s
 
 export const checkUsernameAvailabilityInSatlantis = (urlArg: URL) => async (args: { name: string }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/isUserNameAvailable`;
+    url.pathname = `/accounts/username-availability`;
     url.searchParams.set("name", args.name);
 
     const response = await safeFetch(url, {
@@ -451,18 +451,12 @@ export const verifyOTP = (urlArg: URL) => async (args: VerifyOTPArgs) => {
     }>(response);
 };
 
-export const getAccountById = (urlArg: URL) => async (args: { id: number }) => {
-    const url = copyURL(urlArg);
-    url.pathname = `/getAccountById/${args.id}`;
-
-    const response = await safeFetch(url, { method: "GET" });
-
-    if (response instanceof Error) {
-        return response;
-    }
-
-    return handleResponse<AccountDTO>(response);
-};
+/**
+ * Same as {@link getAccountDTO}, by numeric account ID. A blacklisted account is
+ * a 404, except for a platform admin or the account itself.
+ */
+export const getAccountById = (urlArg: URL, getJwt?: func_GetJwt) => (args: { id: number }) =>
+    getAccountDTO(urlArg, getJwt)({ input: String(args.id) });
 
 export const getAccountActivities =
     (urlArg: URL) => async (args: { npub: string; page?: number; limit?: number }) => {

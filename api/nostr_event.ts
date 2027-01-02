@@ -6,7 +6,7 @@ import type { func_GetJwt } from "../sdk.ts";
 export const signEvent =
     (urlArg: URL, getJwt: func_GetJwt) => async <K extends NostrKind>(args: UnsignedNostrEvent<K>) => {
         const url = copyURL(urlArg);
-        url.pathname = `/secure/signEvent`;
+        url.pathname = `/secure/user/sign-event`;
         const response = await safeFetch(url, {
             method: "POST",
             body: JSON.stringify(args),
