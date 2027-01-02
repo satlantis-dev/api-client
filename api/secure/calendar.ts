@@ -876,6 +876,41 @@ export const setEventFontStyle =
     };
 
 /**
+ * Sets the heading of an event's speaker lineup, at most 40 characters. A null or empty
+ * `speakersTitle` clears it back to "Speakers".
+ */
+export const setEventSpeakersTitle =
+    (urlArg: URL, getJwt: () => string) =>
+    async (args: { eventId: number; speakersTitle: string | null }): Promise<void | Error> => {
+        const jwtToken = getJwt();
+        if (jwtToken == "") {
+            return new Error("jwt token is empty");
+        }
+
+        const url = copyURL(urlArg);
+        url.pathname = `/secure/events/${args.eventId}/speakers-title`;
+
+        const headers = new Headers();
+        headers.set("Authorization", `Bearer ${jwtToken}`);
+
+        const body = JSON.stringify({ speakersTitle: args.speakersTitle });
+
+        const response = await safeFetch(url, {
+            method: "PUT",
+            body,
+            headers,
+        });
+        if (response instanceof Error) {
+            return response;
+        }
+        const result = await handleResponse<{}>(response);
+        if (result instanceof Error) {
+            return result;
+        }
+        return;
+    };
+
+/**
  * Sets the background texture of an event's page. A null `backgroundTexture` clears it, so the event
  * inherits its community's texture (or none).
  */
