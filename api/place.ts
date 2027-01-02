@@ -10,7 +10,6 @@ import type {
 } from "../models/place.ts";
 import { type Region } from "../models/region.ts";
 
-import { type PlaceNote } from "./note.ts";
 import type { Location, PlaceMinimal } from "../models/location.ts";
 
 export const getPlaceNames = (urlArg: URL) => async () => {
@@ -38,7 +37,7 @@ export const getAllPlaceRegionCountryNames = (urlArg: URL) => async () => {
  */
 export const getPlaceByOsmRef = (urlArg: URL) => async (args: { osmRef: string | number }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/getPlace/${args.osmRef}`;
+    url.pathname = `/destination/${args.osmRef}`;
     const response = await safeFetch(url);
     if (response instanceof Error) {
         return response;
@@ -48,7 +47,7 @@ export const getPlaceByOsmRef = (urlArg: URL) => async (args: { osmRef: string |
 
 export const getPlaceById = (urlArg: URL) => async (args: { id: number }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/getPlaceByID/${args.id}`;
+    url.pathname = `/destination/${args.id}`;
     const response = await safeFetch(url);
     if (response instanceof Error) {
         return response;
@@ -241,20 +240,6 @@ export const getCalendarEventTypes = (urlArg: URL) => async () => {
         return response;
     }
     return handleResponse<CalendarEventType[]>(response);
-};
-
-/**
- * GET /getPlaceChats/{placeID}
- */
-export const getPlaceChats = (urlArg: URL) => async (args: { placeID: string | number }) => {
-    const url = copyURL(urlArg);
-    url.pathname = `/getPlaceChats/${args.placeID}`;
-
-    const response = await safeFetch(url);
-    if (response instanceof Error) {
-        return response;
-    }
-    return handleResponse<PlaceNote[]>(response);
 };
 
 /**

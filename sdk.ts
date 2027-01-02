@@ -34,7 +34,6 @@ import {
     verifyEmail,
     verifyOTP,
 } from "./api/account.ts";
-import { getIpInfo } from "./api/ip.ts";
 import {
     createEventSurvey,
     deleteEventSurvey,
@@ -90,7 +89,6 @@ import {
     getPlaceByOsmRef,
     getPlaceCalendarEvents,
     getPlaceCategoryScores,
-    getPlaceChats,
     getPlaceEvent,
     getPlaceGalleryImages,
     getPlaceMetrics,
@@ -421,7 +419,6 @@ import {
     getUserEventsImages,
     inviteAttendees,
     inviteEventGuests,
-    inviteEventGuestsCSV,
     markCalendarEventAsFeatured,
     payApprovalOrder,
     postEventFinancialsWithdraw,
@@ -648,7 +645,6 @@ export class Client {
     getPlaceEvent: ReturnType<typeof getPlaceEvent>;
     getPlaceNotes: ReturnType<typeof getPlaceNotes>;
     getPlaceMetrics: ReturnType<typeof getPlaceMetrics>;
-    getPlaceChats: ReturnType<typeof getPlaceChats>;
     getPlaceCategoryScores: ReturnType<typeof getPlaceCategoryScores>;
     getPlaceGalleryImages: ReturnType<typeof getPlaceGalleryImages>;
     postPlaceGalleryImage: ReturnType<typeof postPlaceGalleryImage>;
@@ -759,7 +755,6 @@ export class Client {
     markCalendarEventAsFeatured: ReturnType<typeof markCalendarEventAsFeatured>;
     inviteAttendees: ReturnType<typeof inviteAttendees>;
     inviteEventGuests: ReturnType<typeof inviteEventGuests>;
-    inviteEventGuestsCSV: ReturnType<typeof inviteEventGuestsCSV>;
     sendInviteAttendeesPreview: ReturnType<typeof sendInviteAttendeesPreview>;
     createEventCoupon: ReturnType<typeof createEventCoupon>;
     updateEventCoupon: ReturnType<typeof updateEventCoupon>;
@@ -942,7 +937,6 @@ export class Client {
     private buildGlobalFeed: ReturnType<typeof buildGlobalFeed>;
     getNote: ReturnType<typeof getNote>;
     getNoteByNostrId: ReturnType<typeof getNoteByNostrId>;
-    getIpInfo: ReturnType<typeof getIpInfo>;
     getNoteReactionsById: ReturnType<typeof getNoteReactionsById>;
     getNoteCommentsById: ReturnType<typeof getNoteCommentsById>;
 
@@ -1451,7 +1445,6 @@ export class Client {
         this.getAccountPlaceRoles = getAccountPlaceRoles(rest_api_url);
         this.getPlaceNotes = getPlaceNotes(rest_api_url);
         this.getPlaceMetrics = getPlaceMetrics(rest_api_url);
-        this.getPlaceChats = getPlaceChats(rest_api_url);
         this.getPlaceCategoryScores = getPlaceCategoryScores(rest_api_url);
         this.getPlaceEvent = getPlaceEvent(rest_api_url);
         this.getPlaceGalleryImages = getPlaceGalleryImages(rest_api_url);
@@ -1600,7 +1593,6 @@ export class Client {
         );
         this.inviteAttendees = inviteAttendees(rest_api_url, getJwt);
         this.inviteEventGuests = inviteEventGuests(rest_api_url, getJwt);
-        this.inviteEventGuestsCSV = inviteEventGuestsCSV(rest_api_url, getJwt);
         this.sendInviteAttendeesPreview = sendInviteAttendeesPreview(rest_api_url, getJwt);
         this.createEventCoupon = createEventCoupon(rest_api_url, getJwt);
         this.updateEventCoupon = updateEventCoupon(rest_api_url, getJwt);
@@ -1798,7 +1790,6 @@ export class Client {
         this.buildGlobalFeed = buildGlobalFeed(rest_api_url, getJwt);
         this.getNote = getNote(rest_api_url);
         this.getNoteByNostrId = getNoteByNostrId(rest_api_url);
-        this.getIpInfo = getIpInfo(rest_api_url);
         this.getAccountActivities = getAccountActivities(rest_api_url);
         this.getUserActivities = getUserActivities(rest_api_url, getJwt);
         this.getUserTodos = getUserTodos(rest_api_url, getJwt);
@@ -2105,7 +2096,7 @@ export class Client {
 
         // ACCOUNT SEARCH.
         // Account Search.
-        this.getAccountById = getAccountById(rest_api_url);
+        this.getAccountById = getAccountById(rest_api_url, this.getJwt);
 
         this.getVanityPathMapping = getVanityPathMapping(rest_api_url);
 

@@ -9,7 +9,7 @@ async (args: {
     lng: number;
 }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/getTimezoneInfo`;
+    url.pathname = `/geo/timezone`;
 
     url.searchParams.set("lat", args.lat.toString());
     url.searchParams.set("lng", args.lng.toString());

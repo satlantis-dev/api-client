@@ -115,7 +115,7 @@ async (args: {
         return new Error("jwt token is empty");
     }
     const url = copyURL(urlArg);
-    url.pathname = `/secure/createContentReport`;
+    url.pathname = `/secure/reports`;
     const headers = new Headers();
     headers.set("Authorization", `Bearer ${jwtToken}`);
 

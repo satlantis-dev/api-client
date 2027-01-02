@@ -55,7 +55,7 @@ export const getLocationTagsV2 = (urlArg: URL) => {
 
 export const getLocation = (urlArg: URL) => async (args: { id: number }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/getLocation/${args.id}`;
+    url.pathname = `/place/${args.id}`;
 
     const response = await safeFetch(url);
     if (response instanceof Error) {
@@ -64,9 +64,13 @@ export const getLocation = (urlArg: URL) => async (args: { id: number }) => {
     return handleResponse<Location>(response);
 };
 
+/**
+ * Only finds places in our database (404 otherwise). `/place/{googleId}` would
+ * instead answer with partial scraped data and no `id`.
+ */
 export const getLocationByGoogleId = (urlArg: URL) => async (args: { googleId: string }) => {
     const url = copyURL(urlArg);
-    url.pathname = `/getLocationByGoogleId/${args.googleId}`;
+    url.pathname = `/places/google/${args.googleId}`;
 
     const response = await safeFetch(url);
     if (response instanceof Error) {

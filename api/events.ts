@@ -1254,8 +1254,8 @@ export interface InviteAttendeesResponse {
 
 /**
  * @deprecated `POST /secure/events/{id}/invite` is superseded by
- * {@link inviteEventGuests} and {@link inviteEventGuestsCSV} (SAT-5601), which
- * accept a per-contact name and return a richer result. Kept while the old
+ * {@link inviteEventGuests} (SAT-5601), which accepts a per-contact name and
+ * returns a richer result. Kept while the old
  * route is still served.
  */
 export const inviteAttendees = (urlArg: URL, getJwt: func_GetJwt) =>
@@ -1398,74 +1398,6 @@ export const inviteEventGuests =
                 tickets: args.tickets,
                 sendKey: args.sendKey,
             }),
-            signal: args.options?.signal,
-        });
-        if (response instanceof Error) {
-            return response;
-        }
-        return handleResponse<EventInvitationResult>(response);
-    };
-
-export type InviteEventGuestsCSVArgs = {
-    eventId: number;
-    file: File;
-    emailSubject?: string;
-    invitationMessage?: string;
-    ticketTypeId?: number;
-    /**
-     * Issue a complimentary ticket of `ticketTypeId` instead of only inviting to
-     * it (SAT-5768). Omitted, the backend defaults it to `true` whenever
-     * `ticketTypeId` is present; pass `false` to invite without issuing. `true`
-     * without a `ticketTypeId` is rejected with a 400.
-     */
-    issueTickets?: boolean;
-    /**
-     * Groups the requests of one send (SAT-6231): requests with the same key
-     * for the event are recorded as one sent invitation. At most 64 characters.
-     */
-    sendKey?: string;
-    options?: {
-        signal: AbortSignal;
-    };
-};
-
-export const inviteEventGuestsCSV =
-    (urlArg: URL, getJwt: func_GetJwt) =>
-    async (args: InviteEventGuestsCSVArgs): Promise<EventInvitationResult | Error> => {
-        const jwtToken = getJwt();
-        if (jwtToken == "") {
-            return new Error("jwt token is empty");
-        }
-        const url = copyURL(urlArg);
-        url.pathname = `/secure/events/${args.eventId}/invite/csv`;
-
-        // Content-Type is left unset on purpose: the browser has to add the
-        // multipart boundary itself.
-        const headers = new Headers();
-        headers.set("Authorization", `Bearer ${jwtToken}`);
-
-        const formData = new FormData();
-        formData.append("file", args.file);
-        if (args.emailSubject) {
-            formData.append("emailSubject", args.emailSubject);
-        }
-        if (args.invitationMessage) {
-            formData.append("invitationMessage", args.invitationMessage);
-        }
-        if (args.ticketTypeId !== undefined) {
-            formData.append("ticketTypeId", String(args.ticketTypeId));
-        }
-        if (args.issueTickets !== undefined) {
-            formData.append("issueTickets", String(args.issueTickets));
-        }
-        if (args.sendKey) {
-            formData.append("sendKey", args.sendKey);
-        }
-
-        const response = await safeFetch(url, {
-            method: "POST",
-            headers,
-            body: formData,
             signal: args.options?.signal,
         });
         if (response instanceof Error) {
