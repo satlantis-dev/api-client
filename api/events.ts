@@ -101,6 +101,8 @@ export interface EventDetails {
     fontStyle?: FontStyleSlug;
     /** The event's own background texture; unset means it inherits its community's texture. */
     backgroundTexture?: BackgroundTextureSlug;
+    /** Heading of the speaker lineup on the event page; unset means "Speakers". */
+    speakersTitle?: string;
     pubkey: string;
     sig: string;
     start: string;
